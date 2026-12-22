@@ -58,7 +58,8 @@
             </div>
             <div class="form-field">
                 <label for="datePaiement">Date du paiement</label>
-                <input id="datePaiement" th:field="*{datePaiement}" type="date"
+                <input id="datePaiement" name="datePaiement" type="date"
+                       th:value="${#temporals.format(cotisationForm.datePaiement, 'yyyy-MM-dd')}"
                        th:attr="max=${#temporals.format(maxDate, 'yyyy-MM-dd')}"
                        autocomplete="off" required>
                 <small class="field-error" th:if="${#fields.hasErrors('datePaiement')}"

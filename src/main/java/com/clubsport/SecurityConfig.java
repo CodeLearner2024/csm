@@ -27,11 +27,15 @@ public class SecurityConfig {
             PasswordEncoder passwordEncoder,
             @Value("${club.admin.username:admin}") String username,
             @Value("${club.admin.password}") String password) {
-        UserDetails admin = User.withUsername(username)
-                .password(passwordEncoder.encode(password))
-                .roles("ADMIN")
-                .build();
-        return new InMemoryUserDetailsManager(admin);
+        InMemoryUserDetailsManager users = new InMemoryUserDetailsManager();
+        if (!users.userExists(username)) {
+            UserDetails admin = User.withUsername(username)
+                    .password(passwordEncoder.encode(password))
+                    .roles("ADMIN")
+                    .build();
+            users.createUser(admin);
+        }
+        return users;
     }
 
     @Bean
