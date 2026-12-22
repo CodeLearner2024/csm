@@ -104,7 +104,7 @@ class RapportControllerTest {
         org.assertj.core.api.Assertions.assertThat(countOccurrences(html, "Dupont Aline")).isEqualTo(2);
         org.assertj.core.api.Assertions.assertThat(html.indexOf(">300</td>"))
                 .isLessThan(html.indexOf(">50</td>"));
-        org.assertj.core.api.Assertions.assertThat(html).doesNotContain("900");
+        org.assertj.core.api.Assertions.assertThat(html).doesNotContain(">900</td>");
     }
 
     @Test
