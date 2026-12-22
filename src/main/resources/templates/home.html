@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tableau de bord | ClubSport</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page-shell">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">CLUBSPORT</p>
+            <h1>Tableau de bord</h1>
+            <p class="page-intro">Un aperçu de la vie financière de votre club.</p>
+        </div>
+        <form class="logout-form" th:action="@{/logout}" method="post">
+            <button class="btn btn-secondary" type="submit">Déconnexion</button>
+        </form>
+    </header>
+
+    <section class="stats-grid" aria-label="Statistiques du club">
+        <article class="stat-card">
+            <p class="stat-label">Nombre de membres</p>
+            <p class="stat-value" th:text="${#numbers.formatInteger(stats.memberCount, 1, 'POINT')}">0</p>
+        </article>
+        <article class="stat-card">
+            <p class="stat-label">Montant total cotisé</p>
+            <p class="stat-value">
+                <span th:text="${#numbers.formatDecimal(stats.totalContributed, 1, 0, 'POINT')}">0</span>
+                <span class="stat-currency">FBu</span>
+            </p>
+        </article>
+        <article class="stat-card">
+            <p class="stat-label">Montant en dette</p>
+            <p class="stat-value">
+                <span th:text="${#numbers.formatInteger(stats.amountOwed, 1, 'POINT')}">0</span>
+                <span class="stat-currency">FBu</span>
+            </p>
+        </article>
+    </section>
+
+    <footer class="page-footer">
+        <a class="btn btn-primary" th:href="@{/menu}">Continuer</a>
+    </footer>
+</main>
+</body>
+</html>

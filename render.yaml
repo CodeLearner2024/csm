@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: clubsport
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    healthCheckPath: /login
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: CLUB_ADMIN_PASSWORD
+        sync: false

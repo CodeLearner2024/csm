@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rapport mensuel | ClubSport</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page-shell">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">CLUBSPORT · RAPPORTS</p>
+            <h1>Rapport mensuel</h1>
+            <p class="page-intro">Total des cotisations reçues par membre pour le mois choisi.</p>
+        </div>
+    </header>
+
+    <form class="report-filter" th:action="@{/rapports/mensuel}" th:object="${rapportForm}" method="get">
+        <div class="form-field">
+            <label for="mois">Mois</label>
+            <select id="mois" th:field="*{mois}">
+                <option th:each="option : ${moisOptions}" th:value="${option.key}" th:text="${option.value}"></option>
+            </select>
+            <small class="field-error" th:if="${#fields.hasErrors('mois')}" th:errors="*{mois}"></small>
+        </div>
+        <div class="form-field">
+            <label for="annee">Année</label>
+            <input id="annee" th:field="*{annee}" type="number" min="1900" max="9999" step="1" required>
+            <small class="field-error" th:if="${#fields.hasErrors('annee')}" th:errors="*{annee}"></small>
+        </div>
+        <button class="btn btn-primary" type="submit">Afficher</button>
+    </form>
+
+    <section class="report-results" aria-live="polite" th:if="${rapport != null}">
+        <h2 th:text="|Résultats — ${moisOptions[rapportForm.mois]} ${rapportForm.annee}|">
+            Résultats du mois
+        </h2>
+        <a class="btn btn-secondary report-export"
+           th:href="@{/rapports/mensuel/pdf(mois=${rapportForm.mois},annee=${rapportForm.annee})}">
+            Télécharger le PDF
+        </a>
+        <p class="report-empty" th:if="${#lists.isEmpty(rapport.lignes)}">
+            Aucune cotisation n’a été enregistrée pour ce mois.
+        </p>
+        <div class="table-scroll" th:unless="${#lists.isEmpty(rapport.lignes)}">
+            <table class="member-table report-table">
+                <thead>
+                <tr>
+                    <th scope="col">Nom et prénom</th>
+                    <th scope="col">Montant (FBu)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ligne : ${rapport.lignes}">
+                    <td th:text="|${ligne.nom} ${ligne.prenom}|"></td>
+                    <td th:text="${#numbers.formatInteger(ligne.montant, 1, 'POINT')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="report-summary" th:unless="${#lists.isEmpty(rapport.lignes)}">
+            <p><strong>Total général :</strong>
+                <span th:text="|${#numbers.formatInteger(rapport.total, 1, 'POINT')} FBu|"></span>
+            </p>
+            <p th:text="|Nombre de cotisants : ${rapport.nombreCotisants}|"></p>
+        </div>
+    </section>
+
+    <footer class="page-footer report-footer">
+        <a class="btn btn-secondary" th:href="@{/rapports}">Retour aux rapports</a>
+        <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
+    </footer>
+</main>
+</body>
+</html>

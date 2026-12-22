@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cotisations | ClubSport</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page-shell">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">CLUBSPORT</p>
+            <h1>Gestion des cotisations</h1>
+            <p class="page-intro">Enregistrez et consultez les paiements des membres.</p>
+        </div>
+    </header>
+
+    <div class="member-toolbar">
+        <button class="btn btn-primary" type="button" id="open-contribution-dialog"
+                th:disabled="${#lists.isEmpty(membres)}">Nouveau</button>
+        <p class="field-hint" th:if="${#lists.isEmpty(membres)}">
+            Ajoutez d’abord un membre avant d’enregistrer une cotisation.
+        </p>
+    </div>
+
+    <div class="table-scroll">
+        <table class="member-table contribution-table">
+            <thead>
+            <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Membre</th>
+                <th scope="col">Montant (FBu)</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(cotisations)}">
+                <td class="empty-state" colspan="3">Aucune cotisation pour le moment.</td>
+            </tr>
+            <tr th:each="cotisation : ${cotisations}">
+                <td th:text="${#temporals.format(cotisation.datePaiement, 'dd/MM/yyyy')}"></td>
+                <td th:text="|${cotisation.membre.nom} ${cotisation.membre.prenom}|"></td>
+                <td th:text="${#numbers.formatInteger(cotisation.montant, 1, 'POINT')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <dialog class="member-dialog" id="contribution-dialog" th:attr="data-open=${openDialog}">
+        <form class="member-form" th:action="@{/cotisations}" th:object="${cotisationForm}"
+              method="post" autocomplete="off">
+            <div class="dialog-header">
+                <div>
+                    <p class="eyebrow">CLUBSPORT</p>
+                    <h2>Nouvelle cotisation</h2>
+                </div>
+                <button class="dialog-close" type="button" id="close-contribution-dialog" aria-label="Fermer">×</button>
+            </div>
+            <div class="form-field">
+                <label for="datePaiement">Date du paiement</label>
+                <input id="datePaiement" th:field="*{datePaiement}" type="date"
+                       th:attr="max=${#temporals.format(maxDate, 'yyyy-MM-dd')}"
+                       autocomplete="off" required>
+                <small class="field-error" th:if="${#fields.hasErrors('datePaiement')}"
+                       th:errors="*{datePaiement}"></small>
+            </div>
+            <div class="form-field">
+                <label for="membreId">Membre</label>
+                <select id="membreId" th:field="*{membreId}" required>
+                    <option value="">Sélectionnez un membre</option>
+                    <option th:each="membre : ${membres}" th:value="${membre.id}"
+                            th:text="|${membre.nom} ${membre.prenom}|"></option>
+                </select>
+                <small class="field-error" th:if="${#fields.hasErrors('membreId')}"
+                       th:errors="*{membreId}"></small>
+            </div>
+            <div class="form-field">
+                <label for="montant">Montant (FBu)</label>
+                <input id="montant" th:field="*{montant}" type="number" min="1" step="1"
+                       autocomplete="off" required>
+                <small class="field-error" th:if="${#fields.hasErrors('montant')}"
+                       th:errors="*{montant}"></small>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn btn-secondary" type="button" id="cancel-contribution-dialog">Annuler</button>
+                <button class="btn btn-primary" type="submit">Enregistrer</button>
+            </div>
+        </form>
+    </dialog>
+
+    <footer class="page-footer">
+        <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
+    </footer>
+</main>
+<div class="toast-notification" role="status" aria-live="polite" th:if="${success}">
+    <span th:text="${success}"></span>
+    <button class="toast-close" type="button" aria-label="Fermer la notification">×</button>
+</div>
+<script>
+    const contributionDialog = document.getElementById("contribution-dialog");
+    const openContributionButton = document.getElementById("open-contribution-dialog");
+    if (openContributionButton) {
+        openContributionButton.addEventListener("click", () => contributionDialog.showModal());
+    }
+    document.getElementById("close-contribution-dialog").addEventListener("click", () => contributionDialog.close());
+    document.getElementById("cancel-contribution-dialog").addEventListener("click", () => contributionDialog.close());
+    if (contributionDialog.dataset.open === "true") {
+        contributionDialog.showModal();
+    }
+    const toast = document.querySelector(".toast-notification");
+    if (toast) {
+        const dismissToast = () => {
+            toast.classList.add("toast-hidden");
+            window.setTimeout(() => toast.remove(), 200);
+        };
+        toast.querySelector(".toast-close").addEventListener("click", dismissToast);
+        window.setTimeout(dismissToast, 5000);
+    }
+</script>
+</body>
+</html>

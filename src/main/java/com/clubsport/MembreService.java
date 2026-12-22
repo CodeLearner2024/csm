@@ -1,0 +1,83 @@
+package com.clubsport;
+
+import java.util.List;
+import java.util.Locale;
+
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+@Transactional
+public class MembreService {
+
+    private final MembreRepository membreRepository;
+    private final CotisationRepository cotisationRepository;
+
+    public MembreService(MembreRepository membreRepository, CotisationRepository cotisationRepository) {
+        this.membreRepository = membreRepository;
+        this.cotisationRepository = cotisationRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Membre> findAll() {
+        return membreRepository.findAll(Sort.by(Sort.Order.asc("nom"), Sort.Order.asc("prenom")));
+    }
+
+    @Transactional(readOnly = true)
+    public long count() {
+        return membreRepository.count();
+    }
+
+    @Transactional(readOnly = true)
+    public Membre findById(long id) {
+        return membreRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @Transactional(readOnly = true)
+    public boolean emailExistsForAnotherMember(String email, Long id) {
+        String normalizedEmail = email.trim();
+        return id == null
+                ? membreRepository.existsByEmailIgnoreCase(normalizedEmail)
+                : membreRepository.existsByEmailIgnoreCaseAndIdNot(normalizedEmail, id);
+    }
+
+    public Membre create(MembreForm form) {
+        Membre membre = new Membre(
+                normalize(form.getNom()),
+                normalize(form.getPrenom()),
+                normalize(form.getContact()),
+                normalizeEmail(form.getEmail()));
+        return membreRepository.save(membre);
+    }
+
+    public Membre update(long id, MembreForm form) {
+        Membre membre = findById(id);
+        membre.updateDetails(
+                normalize(form.getNom()),
+                normalize(form.getPrenom()),
+                normalize(form.getContact()),
+                normalizeEmail(form.getEmail()));
+        return membreRepository.save(membre);
+    }
+
+    public boolean delete(long id) {
+        Membre membre = findById(id);
+        if (cotisationRepository.existsByMembre_Id(membre.getId())) {
+            return false;
+        }
+        membreRepository.delete(membre);
+        return true;
+    }
+
+    private String normalize(String value) {
+        return value.trim();
+    }
+
+    private String normalizeEmail(String email) {
+        return normalize(email).toLowerCase(Locale.ROOT);
+    }
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Paramètres | ClubSport</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page-shell">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">CLUBSPORT</p>
+            <h1>Paramètres des cotisations</h1>
+            <p class="page-intro">Définissez la date de début du cycle et le montant de la cotisation.</p>
+        </div>
+    </header>
+
+    <div class="settings-card">
+        <p class="settings-status" th:if="${hasSavedSettings}">
+            Un paramètre de cotisation est déjà enregistré. Modifiez les champs puis enregistrez pour le mettre à jour.
+        </p>
+        <p class="settings-status" th:unless="${hasSavedSettings}">
+            Aucun paramètre n’est enregistré. Remplissez les champs pour créer le paramètre du cycle.
+        </p>
+
+        <form class="settings-form" th:action="@{/parametres}" th:object="${parametresForm}"
+              method="post" autocomplete="off">
+            <div class="form-field">
+                <label for="dateDebutCycle">Date de début du cycle</label>
+                <input id="dateDebutCycle" name="dateDebutCycle"
+                       th:value="${parametresForm.dateDebutCycle != null ? parametresForm.dateDebutCycle.toString() : ''}"
+                       type="date" autocomplete="off" required>
+                <small class="field-error" th:if="${#fields.hasErrors('dateDebutCycle')}"
+                       th:errors="*{dateDebutCycle}"></small>
+            </div>
+
+            <div class="form-field">
+                <label for="montant">Montant de la cotisation (FBu)</label>
+                <input id="montant" name="montant" th:value="${parametresForm.montant}"
+                       type="number" min="0.01" step="0.01"
+                       autocomplete="off" required>
+                <small class="field-error" th:if="${#fields.hasErrors('montant')}"
+                       th:errors="*{montant}"></small>
+            </div>
+
+            <div class="dialog-actions">
+                <button class="btn btn-primary" type="submit"
+                        th:text="${hasSavedSettings} ? 'Enregistrer les modifications' : 'Enregistrer'">
+                    Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <footer class="page-footer">
+        <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
+    </footer>
+</main>
+<div class="toast-notification" role="status" aria-live="polite" th:if="${success}">
+    <span th:text="${success}"></span>
+    <button class="toast-close" type="button" aria-label="Fermer la notification">×</button>
+</div>
+<script th:if="${success}">
+    const toast = document.querySelector(".toast-notification");
+    const dismissToast = () => {
+        toast.classList.add("toast-hidden");
+        window.setTimeout(() => toast.remove(), 200);
+    };
+    toast.querySelector(".toast-close").addEventListener("click", dismissToast);
+    window.setTimeout(dismissToast, 5000);
+</script>
+</body>
+</html>

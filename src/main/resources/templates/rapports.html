@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rapports | ClubSport</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page-shell">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">CLUBSPORT</p>
+            <h1>Rapports</h1>
+            <p class="page-intro">Consultez les cotisations enregistrées pour votre club.</p>
+        </div>
+    </header>
+
+    <section class="report-choices" aria-label="Choisir un rapport">
+        <a class="report-choice" th:href="@{/rapports/mensuel}">
+            <span class="report-choice-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                    <path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2"></path>
+                </svg>
+            </span>
+            <span>
+                <strong>Rapport mensuel</strong>
+                <span class="report-choice-description">Cotisations regroupées par membre et par mois.</span>
+            </span>
+            <span class="report-choice-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="report-choice" th:href="@{/rapports/date}">
+            <span class="report-choice-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-7"></path>
+                </svg>
+            </span>
+            <span>
+                <strong>Rapport par date</strong>
+                <span class="report-choice-description">Choisissez une date pour consulter les cotisations reçues.</span>
+            </span>
+            <span class="report-choice-arrow" aria-hidden="true">→</span>
+        </a>
+    </section>
+
+    <footer class="page-footer">
+        <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
+    </footer>
+</main>
+</body>
+</html>
