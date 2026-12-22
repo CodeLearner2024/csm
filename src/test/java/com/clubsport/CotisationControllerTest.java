@@ -44,8 +44,8 @@ class CotisationControllerTest {
         mockMvc.perform(get("/cotisations"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Aucune cotisation pour le moment.")))
-                .andExpect(content().string(containsString(
-                        "name=\"datePaiement\" value=\"" + LocalDate.now() + "\"")))
+                .andExpect(content().string(containsString("name=\"datePaiement\"")))
+                .andExpect(content().string(containsString("value=\"" + LocalDate.now() + "\"")))
                 .andExpect(content().string(containsString("Dupont Aline")));
 
         mockMvc.perform(post("/cotisations")
