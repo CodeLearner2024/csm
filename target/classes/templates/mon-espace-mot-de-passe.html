@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Changer mon mot de passe | Sport-Club</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('member-home')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Changer mon mot de passe')}"></header>
+        <main class="page-shell member-space">
+            <section class="member-space-card member-password-card">
+                <h2 th:if="${obligatoire}">Changement obligatoire du mot de passe</h2>
+                <h2 th:unless="${obligatoire}">Changer mon mot de passe</h2>
+                <p th:if="${obligatoire}">Changez le mot de passe initial avant d’accéder à votre espace.</p>
+                <form class="member-profile-form" th:action="@{/mon-espace/mot-de-passe}"
+                      th:object="${changementMotDePasseForm}" method="post">
+                    <div class="form-field">
+                        <label for="mot-de-passe-actuel">Mot de passe actuel</label>
+                        <input id="mot-de-passe-actuel" th:field="*{motDePasseActuel}"
+                               type="password" autocomplete="current-password" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('motDePasseActuel')}"
+                               th:errors="*{motDePasseActuel}"></small>
+                    </div>
+                    <div class="form-field">
+                        <label for="nouveau-mot-de-passe">Nouveau mot de passe</label>
+                        <input id="nouveau-mot-de-passe" th:field="*{nouveauMotDePasse}"
+                               type="password" autocomplete="new-password" minlength="8" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('nouveauMotDePasse')}"
+                               th:errors="*{nouveauMotDePasse}"></small>
+                    </div>
+                    <div class="form-field">
+                        <label for="confirmation-mot-de-passe">Confirmer le nouveau mot de passe</label>
+                        <input id="confirmation-mot-de-passe" th:field="*{confirmation}"
+                               type="password" autocomplete="new-password" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('confirmation')}"
+                               th:errors="*{confirmation}"></small>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Enregistrer le mot de passe</button>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
+</body>
+</html>

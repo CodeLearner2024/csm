@@ -3,4 +3,5 @@ com\clubsport\AssistanceControllerTest.class
 com\clubsport\ParametresControllerTest.class
 com\clubsport\HomeControllerTest.class
 com\clubsport\MembreControllerTest.class
+com\clubsport\CompteSecurityTest.class
 com\clubsport\CotisationControllerTest.class

@@ -15,10 +15,18 @@ public class MembreService {
 
     private final MembreRepository membreRepository;
     private final CotisationRepository cotisationRepository;
+    private final UtilisateurRepository utilisateurRepository;
+    private final UtilisateurService utilisateurService;
 
-    public MembreService(MembreRepository membreRepository, CotisationRepository cotisationRepository) {
+    public MembreService(
+            MembreRepository membreRepository,
+            CotisationRepository cotisationRepository,
+            UtilisateurRepository utilisateurRepository,
+            UtilisateurService utilisateurService) {
         this.membreRepository = membreRepository;
         this.cotisationRepository = cotisationRepository;
+        this.utilisateurRepository = utilisateurRepository;
+        this.utilisateurService = utilisateurService;
     }
 
     @Transactional(readOnly = true)
@@ -67,7 +75,9 @@ public class MembreService {
                 normalize(form.getPrenom()),
                 normalize(form.getContact()),
                 normalizeEmail(form.getEmail()));
-        return membreRepository.save(membre);
+        Membre saved = membreRepository.save(membre);
+        utilisateurService.creerPourMembre(saved);
+        return saved;
     }
 
     public Membre update(long id, MembreForm form) {
@@ -77,7 +87,9 @@ public class MembreService {
                 normalize(form.getPrenom()),
                 normalize(form.getContact()),
                 normalizeEmail(form.getEmail()));
-        return membreRepository.save(membre);
+        Membre saved = membreRepository.save(membre);
+        utilisateurService.synchroniserEmail(saved);
+        return saved;
     }
 
     public boolean delete(long id) {
@@ -85,6 +97,7 @@ public class MembreService {
         if (cotisationRepository.existsByMembre_Id(membre.getId())) {
             return false;
         }
+        utilisateurRepository.deleteByMembre_Id(membre.getId());
         membreRepository.delete(membre);
         return true;
     }

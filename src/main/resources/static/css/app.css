@@ -480,6 +480,16 @@
     margin-top: 24px;
 }
 
+.login-register-link {
+    margin: 18px 0 0;
+    text-align: center;
+}
+
+.login-register-link a {
+    color: #245db4;
+    font-weight: 600;
+}
+
 .login-page .message {
     margin: 0 0 16px;
     padding: 11px 12px;
@@ -498,6 +508,17 @@
     border: 1px solid #cce8d5;
     background: #f1fbf4;
     color: #23683a;
+}
+
+.app-main .message.success {
+    margin-bottom: 18px;
+    padding: 11px 12px;
+    border: 1px solid #cce8d5;
+    border-radius: 8px;
+    background: #f1fbf4;
+    color: #23683a;
+    font-size: 13px;
+    line-height: 1.45;
 }
 
 body {
@@ -692,6 +713,60 @@ h1 {
 .member-toolbar .btn:disabled {
     cursor: not-allowed;
     opacity: .6;
+}
+
+.member-space {
+    display: grid;
+    gap: 20px;
+}
+
+.member-space-card {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #e8e9ec;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 26px rgba(32, 35, 42, .04);
+}
+
+.member-space-card h2 {
+    margin: 0 0 16px;
+    color: #202b3c;
+    font-size: 19px;
+}
+
+.member-space-card h3 {
+    margin: 20px 0 12px;
+    color: #34445c;
+    font-size: 16px;
+}
+
+.member-space-total {
+    margin: 0 0 14px;
+}
+
+.member-profile-form {
+    display: grid;
+    gap: 16px;
+    max-width: 760px;
+}
+
+.member-profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.member-profile-form .form-field {
+    min-width: 0;
+}
+
+.member-profile-form .btn {
+    justify-self: start;
+}
+
+.member-password-card {
+    width: min(100%, 620px);
 }
 
 .report-choices {
@@ -1398,6 +1473,18 @@ input:focus-visible {
     }
 
     .member-dialog .dialog-actions .btn {
+        width: 100%;
+    }
+
+    .member-space-card {
+        padding: 18px 14px;
+    }
+
+    .member-profile-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .member-profile-form .btn {
         width: 100%;
     }
 }

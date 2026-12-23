@@ -1,6 +1,5 @@
 package com.clubsport;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,33 +9,13 @@ import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.FrameOptionsConfig;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfig {
-
-    @Bean
-    UserDetailsService userDetailsService(
-            PasswordEncoder passwordEncoder,
-            @Value("${club.admin.username:admin}") String username,
-            @Value("${club.admin.password}") String password) {
-        InMemoryUserDetailsManager users = new InMemoryUserDetailsManager();
-        if (!users.userExists(username)) {
-            UserDetails admin = User.withUsername(username)
-                    .password(passwordEncoder.encode(password))
-                    .roles("ADMIN")
-                    .build();
-            users.createUser(admin);
-        }
-        return users;
-    }
 
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -61,9 +40,19 @@ public class SecurityConfig {
     SecurityFilterChain applicationSecurityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers("/login", "/css/**", "/images/**").permitAll()
-                .anyRequest().authenticated());
+                .requestMatchers("/mon-espace", "/mon-espace/**").hasRole("MEMBRE")
+                .anyRequest().hasRole("ADMIN"));
         http.formLogin(form -> form
                 .loginPage("/login")
+                .successHandler((request, response, authentication) -> {
+                    String destination = "/";
+                    if (authentication.getPrincipal() instanceof Utilisateur utilisateur) {
+                        destination = utilisateur.isChangementMotDePasseObligatoire()
+                                ? "/mon-espace/mot-de-passe"
+                                : "/mon-espace";
+                    }
+                    response.sendRedirect(request.getContextPath() + destination);
+                })
                 .permitAll());
         return http.build();
     }

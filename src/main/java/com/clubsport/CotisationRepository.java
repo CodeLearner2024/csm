@@ -12,6 +12,8 @@ public interface CotisationRepository extends JpaRepository<Cotisation, Long> {
 
     List<Cotisation> findAllByOrderByDatePaiementDescIdDesc();
 
+    List<Cotisation> findByMembre_IdOrderByDatePaiementDescIdDesc(Long membreId);
+
     @Query("""
             select c from Cotisation c
             join c.membre m

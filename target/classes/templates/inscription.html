@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f9">
+    <title>Créer un compte | Sport-Club</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login-page">
+<main class="login-card">
+    <img class="login-photo" th:src="@{/images/login.jpg}" alt="Photo du club sportif">
+    <section class="login-content">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span>Sport-Club</span>
+        </div>
+        <h1>Créer un compte</h1>
+        <div class="message success" role="status" th:if="${requestMessage}" th:text="${requestMessage}"></div>
+        <form th:action="@{/inscription}" th:object="${inscriptionForm}" method="post">
+            <label for="email">Adresse e-mail</label>
+            <input id="email" th:field="*{email}" type="email" autocomplete="email" required>
+            <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+
+            <label for="motDePasse">Mot de passe</label>
+            <input id="motDePasse" th:field="*{motDePasse}" type="password"
+                   autocomplete="new-password" minlength="8" required>
+            <small class="field-error" th:if="${#fields.hasErrors('motDePasse')}"
+                   th:errors="*{motDePasse}"></small>
+
+            <label for="confirmation">Confirmer le mot de passe</label>
+            <input id="confirmation" th:field="*{confirmation}" type="password"
+                   autocomplete="new-password" required>
+            <small class="field-error" th:if="${#fields.hasErrors('confirmation')}"
+                   th:errors="*{confirmation}"></small>
+
+            <button class="btn btn-primary" type="submit">Envoyer la demande</button>
+        </form>
+        <p class="login-register-link"><a th:href="@{/login}">Retour à la connexion</a></p>
+    </section>
+</main>
+</body>
+</html>

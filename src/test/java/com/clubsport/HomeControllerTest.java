@@ -48,7 +48,8 @@ class HomeControllerTest {
                 .andExpect(content().string(containsString(">Sport-Club</span>")))
                 .andExpect(content().string(containsString(">S</span>")))
                 .andExpect(content().string(containsString("<h1>Connexion</h1>")))
-                .andExpect(content().string(containsString("Nom d'utilisateur")))
+                .andExpect(content().string(containsString("Adresse e-mail ou nom d'utilisateur")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Créer un compte"))))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Bon retour"))))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         containsString("Connectez-vous pour accéder à la gestion de votre club."))));

@@ -71,6 +71,19 @@ public class AssistanceService {
         return evenementRepository.countByStatut(EvenementStatut.OUVERT);
     }
 
+    @Transactional(readOnly = true)
+    public List<AssistanceContribution> contributionsByMember(long membreId) {
+        return contributionRepository.findByContributeur_IdOrderByDateContributionDescIdDesc(membreId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EvenementTotal> evenementsBeneficiaire(long membreId) {
+        return evenementRepository.findByBeneficiaireMembre_IdOrderByDateEvenementDescIdDesc(membreId).stream()
+                .map(evenement -> new EvenementTotal(
+                        evenement, contributionRepository.sumByEvenementId(evenement.getId())))
+                .toList();
+    }
+
     public Evenement createEvenement(EvenementForm form) {
         Membre beneficiaire = membreRepository.findById(form.getBeneficiaireId())
                 .orElseThrow(() -> new IllegalArgumentException(

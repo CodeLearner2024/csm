@@ -8,5 +8,7 @@ public interface EvenementRepository extends JpaRepository<Evenement, Long> {
 
     List<Evenement> findByStatutOrderByDateEvenementDescIdDesc(EvenementStatut statut);
 
+    List<Evenement> findByBeneficiaireMembre_IdOrderByDateEvenementDescIdDesc(Long membreId);
+
     long countByStatut(EvenementStatut statut);
 }

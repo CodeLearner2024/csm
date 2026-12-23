@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mon espace | Sport-Club</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('member-home')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Mon espace')}"></header>
+        <main class="page-shell member-space">
+            <p class="page-intro" th:text="|Bienvenue ${profilForm.prenom} ${profilForm.nom}.|">
+                Bienvenue dans votre espace Sport-Club.
+            </p>
+
+            <section class="member-space-card">
+                <h2>Mes cotisations</h2>
+                <p class="member-space-total">
+                    Total :
+                    <strong th:text="|${#numbers.formatInteger(totalCotisations, 1, 'POINT')} FBu|">0 FBu</strong>
+                </p>
+                <div class="table-scroll">
+                    <table class="member-table">
+                        <thead><tr><th scope="col">Date</th><th scope="col">Montant</th></tr></thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(cotisations)}">
+                            <td class="empty-state" colspan="2">Aucune cotisation enregistrée.</td>
+                        </tr>
+                        <tr th:each="cotisation : ${cotisations}">
+                            <td th:text="${#temporals.format(cotisation.datePaiement, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td th:text="|${#numbers.formatInteger(cotisation.montant, 1, 'POINT')} FBu|">0 FBu</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="member-space-card">
+                <h2>Mes assistances</h2>
+                <h3>Mes paiements</h3>
+                <div class="table-scroll">
+                    <table class="member-table">
+                        <thead><tr><th scope="col">Date</th><th scope="col">Événement</th><th scope="col">Montant</th></tr></thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(mesContributions)}">
+                            <td class="empty-state" colspan="3">Aucune contribution d’assistance enregistrée.</td>
+                        </tr>
+                        <tr th:each="paiement : ${mesContributions}">
+                            <td th:text="${#temporals.format(paiement.dateContribution, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td th:text="${paiement.evenement.type}">Événement</td>
+                            <td th:text="|${#numbers.formatInteger(paiement.montant, 1, 'POINT')} FBu|">0 FBu</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h3>Événements dont je suis bénéficiaire</h3>
+                <div class="table-scroll">
+                    <table class="member-table">
+                        <thead><tr><th scope="col">Date</th><th scope="col">Événement</th><th scope="col">Total collecté</th></tr></thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(evenementsBeneficiaire)}">
+                            <td class="empty-state" colspan="3">Aucun événement enregistré.</td>
+                        </tr>
+                        <tr th:each="ligne : ${evenementsBeneficiaire}">
+                            <td th:text="${#temporals.format(ligne.evenement.dateEvenement, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td th:text="${ligne.evenement.type}">Événement</td>
+                            <td th:text="|${#numbers.formatInteger(ligne.totalCollecte, 1, 'POINT')} FBu|">0 FBu</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="member-space-card">
+                <h2>Mon profil</h2>
+                <form class="member-profile-form" th:action="@{/mon-espace/profil}" th:object="${profilForm}" method="post">
+                    <div class="member-profile-grid">
+                        <div class="form-field">
+                            <label for="profil-nom">Nom</label>
+                            <input id="profil-nom" th:field="*{nom}" required>
+                            <small class="field-error" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></small>
+                        </div>
+                        <div class="form-field">
+                            <label for="profil-prenom">Prénom</label>
+                            <input id="profil-prenom" th:field="*{prenom}" required>
+                            <small class="field-error" th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></small>
+                        </div>
+                        <div class="form-field">
+                            <label for="profil-contact">Contact</label>
+                            <input id="profil-contact" th:field="*{contact}" required>
+                            <small class="field-error" th:if="${#fields.hasErrors('contact')}" th:errors="*{contact}"></small>
+                        </div>
+                        <div class="form-field">
+                            <label for="profil-email">Adresse e-mail</label>
+                            <input id="profil-email" th:field="*{email}" type="email" required>
+                            <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="profil-mot-de-passe">Mot de passe actuel (requis pour changer l’e-mail)</label>
+                        <input id="profil-mot-de-passe" th:field="*{motDePasseActuel}" type="password"
+                               autocomplete="current-password">
+                        <small class="field-error" th:if="${#fields.hasErrors('motDePasseActuel')}"
+                               th:errors="*{motDePasseActuel}"></small>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Enregistrer mon profil</button>
+                </form>
+            </section>
+            <p><a th:href="@{/mon-espace/mot-de-passe}">Changer mon mot de passe</a></p>
+        </main>
+    </div>
+</div>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
+</body>
+</html>

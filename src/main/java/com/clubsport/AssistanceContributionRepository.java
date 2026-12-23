@@ -12,6 +12,8 @@ public interface AssistanceContributionRepository extends JpaRepository<Assistan
 
     List<AssistanceContribution> findByEvenement_IdOrderByDateContributionDescIdDesc(Long evenementId);
 
+    List<AssistanceContribution> findByContributeur_IdOrderByDateContributionDescIdDesc(Long contributeurId);
+
     boolean existsByContributeur_IdAndDateContribution(Long contributeurId, LocalDate dateContribution);
 
     @Query("select coalesce(sum(c.montant), 0) from AssistanceContribution c where c.evenement.id = :evenementId")
