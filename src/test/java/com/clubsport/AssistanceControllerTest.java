@@ -38,6 +38,9 @@ class AssistanceControllerTest {
     private AssistanceContributionRepository contributionRepository;
 
     @Autowired
+    private JournalActionRepository journalActionRepository;
+
+    @Autowired
     private MembreRepository membreRepository;
 
     @Autowired
@@ -105,6 +108,15 @@ class AssistanceControllerTest {
 
         org.assertj.core.api.Assertions.assertThat(assistanceService.totalCollecte(evenement.getId()))
                 .isEqualTo(new BigDecimal("15000"));
+        AssistanceContribution payment = contributionRepository.findAll().get(0);
+        JournalAction journal = journalActionRepository.findAll().stream()
+                .filter(row -> row.getEntite() == EntiteJournal.ASSISTANCE)
+                .findFirst().orElseThrow();
+        org.assertj.core.api.Assertions.assertThat(journal.getEntiteId()).isEqualTo(payment.getId());
+        org.assertj.core.api.Assertions.assertThat(journal.getAction()).isEqualTo(ActionJournal.CREATION);
+        org.assertj.core.api.Assertions.assertThat(journal.getNouveauMontant()).isEqualByComparingTo("15000");
+        org.assertj.core.api.Assertions.assertThat(journal.getAncienMontant()).isNull();
+        org.assertj.core.api.Assertions.assertThat(journal.getMembre()).isEqualTo("Martin Paul");
 
         Evenement autreEvenement = evenementRepository.saveAndFlush(
                 new Evenement("Paul Martin", TypeEvenement.MALADIE, LocalDate.now()));

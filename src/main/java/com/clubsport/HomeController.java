@@ -1,11 +1,13 @@
 package com.clubsport;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -323,7 +325,9 @@ public class HomeController {
             @Valid @ModelAttribute("cotisationForm") CotisationForm form,
             BindingResult bindingResult,
             Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Authentication authentication,
+            HttpServletRequest request) {
         if (!bindingResult.hasFieldErrors("membreId") && !cotisationService.membreExists(form.getMembreId())) {
             bindingResult.rejectValue("membreId", "missing", "Le membre sélectionné n’existe pas.");
         }
@@ -334,7 +338,7 @@ public class HomeController {
         }
 
         try {
-            cotisationService.create(form);
+            cotisationService.create(form, ContexteJournal.depuis(request, authentication.getName()));
         } catch (CotisationDejaEnregistreeException exception) {
             bindingResult.rejectValue("membreId", "duplicate", exception.getMessage());
             populateContributionPage(form, model, "", true);
@@ -350,7 +354,9 @@ public class HomeController {
             @Valid @ModelAttribute("cotisationForm") CotisationForm form,
             BindingResult bindingResult,
             Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Authentication authentication,
+            HttpServletRequest request) {
         cotisationService.findById(id);
         form.setId(id);
         if (!bindingResult.hasFieldErrors("membreId") && !cotisationService.membreExists(form.getMembreId())) {
@@ -364,7 +370,7 @@ public class HomeController {
         }
 
         try {
-            cotisationService.update(id, form);
+            cotisationService.update(id, form, ContexteJournal.depuis(request, authentication.getName()));
         } catch (CotisationDejaEnregistreeException exception) {
             bindingResult.rejectValue("membreId", "duplicate", exception.getMessage());
             model.addAttribute("editing", true);
@@ -376,8 +382,12 @@ public class HomeController {
     }
 
     @PostMapping("/cotisations/{id}/supprimer")
-    public String deleteContribution(@PathVariable long id, RedirectAttributes redirectAttributes) {
-        cotisationService.delete(id);
+    public String deleteContribution(
+            @PathVariable long id,
+            RedirectAttributes redirectAttributes,
+            Authentication authentication,
+            HttpServletRequest request) {
+        cotisationService.delete(id, ContexteJournal.depuis(request, authentication.getName()));
         redirectAttributes.addFlashAttribute("success", "La cotisation a été supprimée avec succès.");
         return "redirect:/cotisations";
     }

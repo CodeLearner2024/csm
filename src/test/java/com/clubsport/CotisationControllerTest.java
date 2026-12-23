@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -35,6 +36,9 @@ class CotisationControllerTest {
 
     @Autowired
     private CotisationRepository cotisationRepository;
+
+    @Autowired
+    private JournalActionRepository journalActionRepository;
 
     @Autowired
     private CotisationService cotisationService;
@@ -335,5 +339,65 @@ class CotisationControllerTest {
         org.assertj.core.api.Assertions.assertThat(cotisationService.monthlyTotals(YearMonth.now()).values()
                 .get(YearMonth.now().getMonthValue() - 1))
                 .isEqualTo(java.math.BigDecimal.ZERO);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void recordsCreateEditAndDeleteAndKeepsAuditAfterPaymentDeletion() throws Exception {
+        Membre membre = membreRepository.saveAndFlush(
+                new Membre("Dupont", "Aline", "12345678", "aline@example.com"));
+        var requestDetails = (org.springframework.test.web.servlet.request.RequestPostProcessor) request -> {
+            request.setRemoteAddr("203.0.113.17");
+            return request;
+        };
+
+        mockMvc.perform(post("/cotisations")
+                        .with(csrf()).with(requestDetails).header("User-Agent", "audit-test")
+                        .param("datePaiement", LocalDate.now().toString())
+                        .param("membreId", membre.getId().toString())
+                        .param("montant", "1000"))
+                .andExpect(status().is3xxRedirection());
+        Cotisation cotisation = cotisationRepository.findAll().get(0);
+
+        mockMvc.perform(post("/cotisations/{id}", cotisation.getId())
+                        .with(csrf()).with(requestDetails).header("User-Agent", "audit-test")
+                        .param("datePaiement", LocalDate.now().minusDays(1).toString())
+                        .param("membreId", membre.getId().toString())
+                        .param("montant", "2500"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(post("/cotisations/{id}/supprimer", cotisation.getId())
+                        .with(csrf()).with(requestDetails).header("User-Agent", "audit-test"))
+                .andExpect(status().is3xxRedirection());
+
+        var journal = journalActionRepository.findAll(
+                Sort.by(Sort.Direction.ASC, "dateOperation"));
+        var paymentJournal = journal.stream()
+                .filter(ligne -> ligne.getEntiteId().equals(cotisation.getId()))
+                .toList();
+        org.assertj.core.api.Assertions.assertThat(paymentJournal)
+                .extracting(JournalAction::getAction)
+                .containsExactlyInAnyOrder(
+                        ActionJournal.CREATION, ActionJournal.MODIFICATION, ActionJournal.SUPPRESSION);
+        var creation = paymentJournal.stream().filter(ligne -> ligne.getAction() == ActionJournal.CREATION)
+                .findFirst().orElseThrow();
+        var modification = paymentJournal.stream().filter(ligne -> ligne.getAction() == ActionJournal.MODIFICATION)
+                .findFirst().orElseThrow();
+        var suppression = paymentJournal.stream().filter(ligne -> ligne.getAction() == ActionJournal.SUPPRESSION)
+                .findFirst().orElseThrow();
+        org.assertj.core.api.Assertions.assertThat(creation.getAncienMontant()).isNull();
+        org.assertj.core.api.Assertions.assertThat(creation.getNouveauMontant())
+                .isEqualByComparingTo("1000");
+        org.assertj.core.api.Assertions.assertThat(modification.getAncienMontant())
+                .isEqualByComparingTo("1000");
+        org.assertj.core.api.Assertions.assertThat(modification.getNouveauMontant())
+                .isEqualByComparingTo("2500");
+        org.assertj.core.api.Assertions.assertThat(suppression.getAncienMontant())
+                .isEqualByComparingTo("2500");
+        org.assertj.core.api.Assertions.assertThat(suppression.getNouveauMontant()).isNull();
+        org.assertj.core.api.Assertions.assertThat(suppression.getMembre()).isEqualTo("Dupont Aline");
+        org.assertj.core.api.Assertions.assertThat(suppression.getUtilisateur()).isEqualTo("user");
+        org.assertj.core.api.Assertions.assertThat(suppression.getAdresseIp()).isEqualTo("203.0.113.17");
+        org.assertj.core.api.Assertions.assertThat(suppression.getUserAgent()).isEqualTo("audit-test");
+        org.assertj.core.api.Assertions.assertThat(cotisationRepository.existsById(cotisation.getId())).isFalse();
     }
 }

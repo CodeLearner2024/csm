@@ -21,10 +21,15 @@ public class CotisationService {
 
     private final CotisationRepository cotisationRepository;
     private final MembreRepository membreRepository;
+    private final JournalActionService journalActionService;
 
-    public CotisationService(CotisationRepository cotisationRepository, MembreRepository membreRepository) {
+    public CotisationService(
+            CotisationRepository cotisationRepository,
+            MembreRepository membreRepository,
+            JournalActionService journalActionService) {
         this.cotisationRepository = cotisationRepository;
         this.membreRepository = membreRepository;
+        this.journalActionService = journalActionService;
     }
 
     @Transactional(readOnly = true)
@@ -87,19 +92,24 @@ public class CotisationService {
         return membreId != null && membreRepository.existsById(membreId);
     }
 
-    public Cotisation create(CotisationForm form) {
+    public Cotisation create(CotisationForm form, ContexteJournal contexte) {
         if (cotisationRepository.existsByMembre_IdAndDatePaiement(form.getMembreId(), form.getDatePaiement())) {
             throw new CotisationDejaEnregistreeException();
         }
         Membre membre = membreRepository.findById(form.getMembreId())
                 .orElseThrow(() -> new IllegalArgumentException("Le membre sélectionné n’existe plus."));
-        return cotisationRepository.save(
+        Cotisation cotisation = cotisationRepository.save(
                 new Cotisation(form.getDatePaiement(), membre, form.getMontant()));
+        journalActionService.enregistrer(
+                EntiteJournal.COTISATION, cotisation.getId(), ActionJournal.CREATION,
+                contexte, nomMembre(membre), null, cotisation.getMontant());
+        return cotisation;
     }
 
-    public Cotisation update(long id, CotisationForm form) {
+    public Cotisation update(long id, CotisationForm form, ContexteJournal contexte) {
         Cotisation cotisation = cotisationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        BigDecimal ancienMontant = cotisation.getMontant();
         if (cotisationRepository.existsByMembre_IdAndDatePaiementAndIdNot(
                 form.getMembreId(), form.getDatePaiement(), id)) {
             throw new CotisationDejaEnregistreeException();
@@ -107,10 +117,24 @@ public class CotisationService {
         Membre membre = membreRepository.findById(form.getMembreId())
                 .orElseThrow(() -> new IllegalArgumentException("Le membre sélectionné n’existe plus."));
         cotisation.update(form.getDatePaiement(), membre, form.getMontant());
-        return cotisationRepository.save(cotisation);
+        Cotisation updated = cotisationRepository.save(cotisation);
+        journalActionService.enregistrer(
+                EntiteJournal.COTISATION, updated.getId(), ActionJournal.MODIFICATION,
+                contexte, nomMembre(membre),
+                ancienMontant, updated.getMontant());
+        return updated;
     }
 
-    public void delete(long id) {
-        cotisationRepository.delete(findById(id));
+    public void delete(long id, ContexteJournal contexte) {
+        Cotisation cotisation = cotisationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        journalActionService.enregistrer(
+                EntiteJournal.COTISATION, cotisation.getId(), ActionJournal.SUPPRESSION,
+                contexte, nomMembre(cotisation.getMembre()), cotisation.getMontant(), null);
+        cotisationRepository.delete(cotisation);
+    }
+
+    private String nomMembre(Membre membre) {
+        return membre.getNom() + " " + membre.getPrenom();
     }
 }

@@ -15,20 +15,32 @@ public class DatabaseUserDetailsService implements UserDetailsService {
     private final PasswordEncoder passwordEncoder;
     private final String adminUsername;
     private final String adminPassword;
+    private final String superAdminPassword;
 
     public DatabaseUserDetailsService(
             UtilisateurRepository utilisateurRepository,
             PasswordEncoder passwordEncoder,
             @Value("${club.admin.username:admin}") String adminUsername,
-            @Value("${club.admin.password}") String adminPassword) {
+            @Value("${club.admin.password}") String adminPassword,
+            @Value("${SADMIN_PASSWORD:}") String superAdminPassword) {
         this.utilisateurRepository = utilisateurRepository;
         this.passwordEncoder = passwordEncoder;
         this.adminUsername = adminUsername;
         this.adminPassword = adminPassword;
+        this.superAdminPassword = superAdminPassword;
     }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        if ("sadmin".equals(username)) {
+            if (superAdminPassword.isBlank()) {
+                throw new UsernameNotFoundException("Compte introuvable.");
+            }
+            return User.withUsername("sadmin")
+                    .password(passwordEncoder.encode(superAdminPassword))
+                    .authorities("ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                    .build();
+        }
         if (adminUsername.equals(username)) {
             return User.withUsername(adminUsername)
                     .password(passwordEncoder.encode(adminPassword))

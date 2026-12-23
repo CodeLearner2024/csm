@@ -17,14 +17,17 @@ public class AssistanceService {
     private final EvenementRepository evenementRepository;
     private final AssistanceContributionRepository contributionRepository;
     private final MembreRepository membreRepository;
+    private final JournalActionService journalActionService;
 
     public AssistanceService(
             EvenementRepository evenementRepository,
             AssistanceContributionRepository contributionRepository,
-            MembreRepository membreRepository) {
+            MembreRepository membreRepository,
+            JournalActionService journalActionService) {
         this.evenementRepository = evenementRepository;
         this.contributionRepository = contributionRepository;
         this.membreRepository = membreRepository;
+        this.journalActionService = journalActionService;
     }
 
     @Transactional(readOnly = true)
@@ -98,7 +101,7 @@ public class AssistanceService {
         evenementRepository.save(evenement);
     }
 
-    public void creerContribution(AssistanceContributionForm form) {
+    public void creerContribution(AssistanceContributionForm form, ContexteJournal contexte) {
         Evenement evenement = findEvenement(form.getEvenementId());
         if (evenement.getStatut() == EvenementStatut.CLOTURE) {
             throw new EvenementClotureException();
@@ -113,7 +116,11 @@ public class AssistanceService {
                 && evenement.getBeneficiaireMembre().getId().equals(contributeur.getId())) {
             throw new BeneficiaireContributeurException();
         }
-        contributionRepository.save(new AssistanceContribution(
+        AssistanceContribution contribution = contributionRepository.save(new AssistanceContribution(
                 evenement, contributeur, form.getMontant(), form.getDateContribution()));
+        journalActionService.enregistrer(
+                EntiteJournal.ASSISTANCE, contribution.getId(), ActionJournal.CREATION,
+                contexte, contributeur.getNom() + " " + contributeur.getPrenom(),
+                null, contribution.getMontant());
     }
 }

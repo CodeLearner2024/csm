@@ -1545,3 +1545,58 @@ input:focus-visible {
         height: 290px;
     }
 }
+
+.audit-card {
+    min-width: 0;
+}
+
+.audit-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    align-items: end;
+    gap: 14px;
+    margin: 22px 0;
+}
+
+.audit-filters .form-field {
+    min-width: 0;
+}
+
+.audit-filters .btn {
+    min-height: 44px;
+}
+
+.audit-table-scroll {
+    max-width: 100%;
+}
+
+.audit-table {
+    min-width: 1180px;
+}
+
+.audit-user-agent {
+    max-width: 280px;
+    overflow-wrap: anywhere;
+}
+
+.audit-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+@media (max-width: 767px) {
+    .audit-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .audit-filters .btn {
+        width: 100%;
+    }
+
+    .audit-pagination {
+        flex-wrap: wrap;
+    }
+}

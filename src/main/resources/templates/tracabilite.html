@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Traçabilité | Sport-Club</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('audit')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Traçabilité')}"></header>
+        <main class="page-shell">
+            <section class="settings-card audit-card">
+                <h2>Journal des opérations</h2>
+                <p class="settings-status">Les dates et heures sont affichées à l’heure de Bujumbura.</p>
+                <form class="audit-filters" th:action="@{/tracabilite}" method="get">
+                    <div class="form-field">
+                        <label for="dateDebut">Du</label>
+                        <input id="dateDebut" name="dateDebut" type="date"
+                               th:value="${dateDebut}">
+                    </div>
+                    <div class="form-field">
+                        <label for="dateFin">Au</label>
+                        <input id="dateFin" name="dateFin" type="date"
+                               th:value="${dateFin}">
+                    </div>
+                    <div class="form-field">
+                        <label for="entite">Entité</label>
+                        <select id="entite" name="entite">
+                            <option value="">Toutes</option>
+                            <option th:each="option : ${entites}" th:value="${option}"
+                                    th:selected="${option == entite}" th:text="${option}"></option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="action">Action</label>
+                        <select id="action" name="action">
+                            <option value="">Toutes</option>
+                            <option th:each="option : ${actions}" th:value="${option}"
+                                    th:selected="${option == action}" th:text="${option}"></option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="utilisateur">Utilisateur</label>
+                        <input id="utilisateur" name="utilisateur" type="search"
+                               th:value="${utilisateur}" placeholder="Email ou identifiant">
+                    </div>
+                    <button class="btn btn-primary" type="submit">Filtrer</button>
+                </form>
+
+                <div class="table-scroll audit-table-scroll">
+                    <table class="member-table audit-table">
+                        <thead>
+                        <tr>
+                            <th>Date (Bujumbura)</th>
+                            <th>Entité</th>
+                            <th>ID</th>
+                            <th>Action</th>
+                            <th>Utilisateur</th>
+                            <th>Adresse IP</th>
+                            <th>Membre</th>
+                            <th>Ancien montant</th>
+                            <th>Nouveau montant</th>
+                            <th>Navigateur</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ligne : ${resultPage.content}">
+                            <td th:text="${#temporals.format(ligne.dateOperation.atZone(zoneBujumbura), 'dd/MM/yyyy HH:mm:ss')}"></td>
+                            <td th:text="${ligne.entite}"></td>
+                            <td th:text="${ligne.entiteId}"></td>
+                            <td th:text="${ligne.action}"></td>
+                            <td th:text="${ligne.utilisateur}"></td>
+                            <td th:text="${ligne.adresseIp}"></td>
+                            <td th:text="${ligne.membre}"></td>
+                            <td th:text="${ligne.ancienMontant != null ? #numbers.formatInteger(ligne.ancienMontant, 1, 'POINT') + ' FBu' : '—'}"></td>
+                            <td th:text="${ligne.nouveauMontant != null ? #numbers.formatInteger(ligne.nouveauMontant, 1, 'POINT') + ' FBu' : '—'}"></td>
+                            <td class="audit-user-agent" th:text="${ligne.userAgent}"></td>
+                        </tr>
+                        <tr th:if="${resultPage.empty}">
+                            <td colspan="10" class="empty-state">Aucune opération ne correspond aux filtres.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <nav class="audit-pagination" aria-label="Pagination du journal" th:if="${resultPage.totalPages > 1}">
+                    <a class="btn btn-secondary" th:if="${resultPage.hasPrevious()}"
+                       th:href="@{/tracabilite(page=${resultPage.number - 1},dateDebut=${dateDebut},dateFin=${dateFin},entite=${entite},action=${action},utilisateur=${utilisateur})}">
+                        Précédent
+                    </a>
+                    <span th:text="|Page ${resultPage.number + 1} sur ${resultPage.totalPages}|"></span>
+                    <a class="btn btn-secondary" th:if="${resultPage.hasNext()}"
+                       th:href="@{/tracabilite(page=${resultPage.number + 1},dateDebut=${dateDebut},dateFin=${dateFin},entite=${entite},action=${action},utilisateur=${utilisateur})}">
+                        Suivant
+                    </a>
+                </nav>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
+</body>
+</html>

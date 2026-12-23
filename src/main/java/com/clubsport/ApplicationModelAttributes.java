@@ -19,4 +19,11 @@ public class ApplicationModelAttributes {
         return authentication != null
                 && AuthorityUtils.authorityListToSet(authentication.getAuthorities()).contains("ROLE_ADMIN");
     }
+
+    @ModelAttribute("isSuperAdmin")
+    public boolean isSuperAdmin(Authentication authentication) {
+        return authentication != null
+                && AuthorityUtils.authorityListToSet(authentication.getAuthorities())
+                .contains("ROLE_SUPER_ADMIN");
+    }
 }

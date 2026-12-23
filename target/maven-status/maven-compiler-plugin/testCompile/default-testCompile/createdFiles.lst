@@ -1,4 +1,6 @@
 com\clubsport\RapportControllerTest.class
+com\clubsport\TracabiliteControllerTest.class
+com\clubsport\JournalActionTransactionTest.class
 com\clubsport\AssistanceControllerTest.class
 com\clubsport\ParametresControllerTest.class
 com\clubsport\HomeControllerTest.class

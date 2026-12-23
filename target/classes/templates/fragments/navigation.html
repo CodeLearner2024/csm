@@ -31,6 +31,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4L6 15a8 8 0 0 1 0-1.8l-1.4-1.1L6 9.7l1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 .1 1.8Z"></path></svg>
             <span>Paramètres</span>
         </a>
+        <a th:if="${isSuperAdmin}" th:href="@{/tracabilite}" th:classappend="${active == 'audit'} ? 'is-active' : ''">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5M10.5 7v4l2.5 1.5"></path></svg>
+            <span>Traçabilité</span>
+        </a>
         <a th:if="${!isAdmin}" th:href="@{/mon-espace}" th:classappend="${active == 'member-home'} ? 'is-active' : ''">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
             <span>Mon espace</span>

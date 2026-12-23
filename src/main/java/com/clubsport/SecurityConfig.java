@@ -41,6 +41,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers("/login", "/css/**", "/images/**").permitAll()
                 .requestMatchers("/mon-espace", "/mon-espace/**").hasRole("MEMBRE")
+                .requestMatchers("/tracabilite", "/tracabilite/**").hasRole("SUPER_ADMIN")
                 .anyRequest().hasRole("ADMIN"));
         http.formLogin(form -> form
                 .loginPage("/login")

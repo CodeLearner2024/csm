@@ -1,3 +1,4 @@
+com\clubsport\JournalActionRepository.class
 com\clubsport\EvenementTotal.class
 com\clubsport\ClubSportApplication.class
 com\clubsport\RapportDateForm.class
@@ -10,6 +11,7 @@ com\clubsport\RapportJournalierLigne.class
 com\clubsport\CotisationMonthlyTotal.class
 com\clubsport\RapportJournalier.class
 com\clubsport\TypeEvenement.class
+com\clubsport\ActionJournal.class
 com\clubsport\AssistanceController.class
 com\clubsport\AssistanceService.class
 com\clubsport\ProfilMembreForm.class
@@ -28,11 +30,13 @@ com\clubsport\Evenement.class
 com\clubsport\AssistanceContributionForm.class
 com\clubsport\AssistanceContributionRepository.class
 com\clubsport\BeneficiaireContributeurException.class
+com\clubsport\JournalActionService.class
 com\clubsport\CotisationService.class
 com\clubsport\ChangerMotDePasseForm.class
 com\clubsport\ParametreCotisation.class
 com\clubsport\EvenementClotureException.class
 com\clubsport\CompteController.class
+com\clubsport\TracabiliteController.class
 com\clubsport\CotisationDejaEnregistreeException.class
 com\clubsport\CompteMembreMigration.class
 com\clubsport\RapportAssistancePaiement.class
@@ -50,12 +54,15 @@ com\clubsport\ApplicationModelAttributes.class
 com\clubsport\EvenementStatutMigration.class
 com\clubsport\RapportExcelService.class
 com\clubsport\ChangementMotDePasseInterceptor.class
+com\clubsport\ContexteJournal.class
 com\clubsport\ParametreCotisationService.class
 com\clubsport\ParametreCotisationRepository.class
 com\clubsport\LoginImageController.class
+com\clubsport\EntiteJournal.class
 com\clubsport\RapportMensuel.class
 com\clubsport\MembreForm.class
 com\clubsport\RapportPdfService.class
+com\clubsport\JournalAction.class
 com\clubsport\MembreService.class
 com\clubsport\RapportCotisationMensuelMembre.class
 com\clubsport\ConnexionFailureListener.class

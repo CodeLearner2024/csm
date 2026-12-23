@@ -2,5 +2,6 @@ package com.clubsport;
 
 public enum RoleUtilisateur {
     ADMIN,
-    MEMBRE
+    MEMBRE,
+    SUPER_ADMIN
 }

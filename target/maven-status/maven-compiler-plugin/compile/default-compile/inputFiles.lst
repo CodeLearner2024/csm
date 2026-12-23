@@ -1,3 +1,4 @@
+C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\ActionJournal.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\ApplicationModelAttributes.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\AssistanceContribution.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\AssistanceContributionDejaEnregistreeException.java
@@ -13,6 +14,7 @@ C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\CompteController.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\CompteMembreMigration.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\ConnexionFailureListener.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\ConnexionSuccessListener.java
+C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\ContexteJournal.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\Cotisation.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\CotisationDejaEnregistreeException.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\CotisationForm.java
@@ -21,6 +23,7 @@ C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\CotisationRepository.jav
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\CotisationService.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\DashboardStats.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\DatabaseUserDetailsService.java
+C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\EntiteJournal.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\Evenement.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\EvenementClotureException.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\EvenementForm.java
@@ -30,6 +33,9 @@ C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\EvenementStatutMigration
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\EvenementTotal.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\EvenementTotalParId.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\HomeController.java
+C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\JournalAction.java
+C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\JournalActionRepository.java
+C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\JournalActionService.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\LoginImageController.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\MemberSpaceWebConfig.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\Membre.java
@@ -56,6 +62,7 @@ C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\RapportPdfService.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\RapportService.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\RoleUtilisateur.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\SecurityConfig.java
+C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\TracabiliteController.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\TypeEvenement.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\Utilisateur.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\UtilisateurRepository.java
