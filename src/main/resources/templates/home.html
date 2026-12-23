@@ -3,46 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tableau de bord | ClubSport</title>
+    <title>Tableau de bord | Sport-Club</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
-<main class="page-shell">
-    <header class="page-header">
-        <div>
-            <p class="eyebrow">CLUBSPORT</p>
-            <h1>Tableau de bord</h1>
-            <p class="page-intro">Un aperçu de la vie financière de votre club.</p>
-        </div>
-        <form class="logout-form" th:action="@{/logout}" method="post">
-            <button class="btn btn-secondary" type="submit">Déconnexion</button>
-        </form>
-    </header>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('home')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Tableau de bord')}"></header>
+        <main class="page-shell dashboard-shell">
+            <section class="dashboard-search">
+                <div>
+                    <h2>Rechercher un membre</h2>
+                    <p>Retrouvez un membre par son nom ou son prénom.</p>
+                </div>
+                <form th:action="@{/membres}" method="get">
+                    <label class="visually-hidden" for="member-search">Nom ou prénom</label>
+                    <input id="member-search" name="q" type="search" placeholder="Nom ou prénom">
+                    <button class="btn" type="submit">Rechercher</button>
+                </form>
+            </section>
 
-    <section class="stats-grid" aria-label="Statistiques du club">
-        <article class="stat-card">
-            <p class="stat-label">Nombre de membres</p>
-            <p class="stat-value" th:text="${#numbers.formatInteger(stats.memberCount, 1, 'POINT')}">0</p>
-        </article>
-        <article class="stat-card">
-            <p class="stat-label">Montant total cotisé</p>
-            <p class="stat-value">
-                <span th:text="${#numbers.formatInteger(stats.totalContributed, 1, 'POINT')}">0</span>
-                <span class="stat-currency">FBu</span>
-            </p>
-        </article>
-        <article class="stat-card">
-            <p class="stat-label">Montant en dette</p>
-            <p class="stat-value">
-                <span th:text="${#numbers.formatInteger(stats.amountOwed, 1, 'POINT')}">0</span>
-                <span class="stat-currency">FBu</span>
-            </p>
-        </article>
-    </section>
+            <section class="stats-grid" aria-label="Statistiques du club">
+                <article class="stat-card stat-card-blue">
+                    <p class="stat-label">Nombre de membres</p>
+                    <p class="stat-value" th:text="${#numbers.formatInteger(stats.memberCount, 1, 'POINT')}">0</p>
+                </article>
+                <article class="stat-card stat-card-green">
+                    <p class="stat-label">Montant total cotisé</p>
+                    <p class="stat-value">
+                        <span th:text="${#numbers.formatInteger(stats.totalContributed, 1, 'POINT')}">0</span>
+                        <span class="stat-currency">FBu</span>
+                    </p>
+                </article>
+                <article class="stat-card stat-card-red">
+                    <p class="stat-label">Montant en dette</p>
+                    <p class="stat-value">
+                        <span th:text="${#numbers.formatInteger(stats.amountOwed, 1, 'POINT')}">0</span>
+                        <span class="stat-currency">FBu</span>
+                    </p>
+                </article>
+                <article class="stat-card stat-card-assistance">
+                    <p class="stat-label">Assistances en cours</p>
+                    <p class="stat-value">
+                        <span th:text="${#numbers.formatInteger(stats.openAssistanceTotal, 1, 'POINT')}">0</span>
+                        <span class="stat-currency">FBu</span>
+                    </p>
+                    <p class="stat-detail"
+                       th:text="${stats.openEventCount == 1 ? '1 événement non clôturé' : stats.openEventCount + ' événements non clôturés'}">
+                        0 événement non clôturé
+                    </p>
+                </article>
+            </section>
 
-    <footer class="page-footer">
-        <a class="btn btn-primary" th:href="@{/menu}">Continuer</a>
-    </footer>
-</main>
+            <section class="dashboard-chart">
+                <h2><span class="chart-title-indicator" aria-hidden="true"></span>Cotisations par mois</h2>
+                <div class="dashboard-chart-container">
+                    <canvas id="monthly-contributions-chart"
+                            aria-label="Graphique des cotisations mensuelles en FBu" role="img"></canvas>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/chart.4.4.7.min.js}"></script>
+<script th:inline="javascript">
+    const monthlyLabels = /*[[${monthlyChart.labels}]]*/ [];
+    const monthlyValues = /*[[${monthlyChart.values}]]*/ [];
+    const amountFormatter = new Intl.NumberFormat("fr-FR");
+
+    new Chart(document.getElementById("monthly-contributions-chart"), {
+        type: "line",
+        data: {
+            labels: monthlyLabels,
+            datasets: [{
+                label: "Total cotisé (FBu)",
+                data: monthlyValues,
+                borderColor: "#3276df",
+                backgroundColor: "rgba(50, 118, 223, .12)",
+                borderWidth: 3,
+                fill: true,
+                tension: .3,
+                spanGaps: false,
+                pointRadius: 5,
+                pointHoverRadius: 8,
+                pointBackgroundColor: "#3276df",
+                pointBorderColor: "#fff",
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {mode: "nearest", intersect: true},
+            plugins: {
+                legend: {
+                    display: true,
+                    position: "top",
+                    align: "start",
+                    labels: {usePointStyle: true, pointStyle: "line", color: "#667085"}
+                },
+                tooltip: {
+                    callbacks: {
+                        title: items => items[0].label,
+                        label: item => `Total cotisé : ${amountFormatter.format(item.parsed.y)} FBu`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {color: "rgba(32, 43, 60, .06)"},
+                    ticks: {maxRotation: 0, autoSkip: true}
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: {color: "rgba(32, 43, 60, .08)"},
+                    ticks: {callback: value => amountFormatter.format(value)}
+                }
+            }
+        }
+    });
+</script>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 com\clubsport\RapportControllerTest.class
-com\clubsport\MembreControllerTest.class
+com\clubsport\AssistanceControllerTest.class
 com\clubsport\ParametresControllerTest.class
-com\clubsport\CotisationControllerTest.class
 com\clubsport\HomeControllerTest.class
+com\clubsport\MembreControllerTest.class
+com\clubsport\CotisationControllerTest.class

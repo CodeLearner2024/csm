@@ -10,6 +10,8 @@ import java.time.LocalDate;
 
 public class CotisationForm {
 
+    private Long id;
+
     @NotNull(message = "La date du paiement est obligatoire.")
     @PastOrPresent(message = "La date du paiement ne peut pas être dans le futur.")
     private LocalDate datePaiement = LocalDate.now();
@@ -24,6 +26,14 @@ public class CotisationForm {
 
     public LocalDate getDatePaiement() {
         return datePaiement;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public void setDatePaiement(LocalDate datePaiement) {

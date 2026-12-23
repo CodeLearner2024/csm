@@ -60,7 +60,7 @@ public class SecurityConfig {
     @Order(Ordered.HIGHEST_PRECEDENCE + 1)
     SecurityFilterChain applicationSecurityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(authorize -> authorize
-                .requestMatchers("/login", "/css/**").permitAll()
+                .requestMatchers("/login", "/css/**", "/images/**").permitAll()
                 .anyRequest().authenticated());
         http.formLogin(form -> form
                 .loginPage("/login")

@@ -123,6 +123,25 @@ class MembreControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
+    void filtersMembersByNameOrFirstName() throws Exception {
+        membreRepository.saveAndFlush(new Membre("Dupont", "Aline", "12345678", "aline@example.com"));
+        membreRepository.saveAndFlush(new Membre("Martin", "Paul", "87654321", "paul@example.com"));
+
+        mockMvc.perform(get("/membres").param("q", "ali"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Dupont")))
+                .andExpect(content().string(containsString("Aline")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("paul@example.com"))))
+                .andExpect(content().string(containsString("value=\"ali\"")));
+
+        mockMvc.perform(get("/membres").param("q", "mart"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Martin")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("aline@example.com"))));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
     void editDialogLoadsMemberAndSavesChanges() throws Exception {
         Membre membre = membreRepository.saveAndFlush(
                 new Membre("Dupont", "Aline", "12345678", "aline@example.com"));

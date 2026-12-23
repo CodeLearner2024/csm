@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Événements clôturés | Sport-Club</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('assistance')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Événements clôturés')}"></header>
+        <main class="page-shell">
+            <p class="page-intro">Historique des collectes clôturées, en consultation seule.</p>
+            <div class="table-scroll">
+                <table class="member-table assistance-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Bénéficiaire</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Total collecté (FBu)</th>
+                        <th scope="col">Détails</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(evenements)}">
+                        <td class="empty-state" colspan="5">Aucun événement clôturé.</td>
+                    </tr>
+                    <tr th:each="ligne : ${evenements}">
+                        <td th:text="${ligne.evenement.beneficiaire}"></td>
+                        <td th:text="${ligne.evenement.type.libelle}"></td>
+                        <td th:text="${#temporals.format(ligne.evenement.dateEvenement, 'dd/MM/yyyy')}"></td>
+                        <td th:text="${#numbers.formatInteger(ligne.totalCollecte, 1, 'POINT')}"></td>
+                        <td>
+                            <a class="btn btn-secondary"
+                               th:href="@{/assistance/clotures/{id}(id=${ligne.evenement.id})}">Détails</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <footer class="page-footer">
+                <a class="btn btn-secondary" th:href="@{/assistance}">Retour aux contributions</a>
+            </footer>
+        </main>
+    </div>
+</div>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
+</body>
+</html>

@@ -55,4 +55,10 @@ public class Cotisation {
     public BigDecimal getMontant() {
         return montant;
     }
+
+    public void update(LocalDate datePaiement, Membre membre, BigDecimal montant) {
+        this.datePaiement = datePaiement;
+        this.membre = membre;
+        this.montant = montant;
+    }
 }

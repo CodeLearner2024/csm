@@ -1,0 +1,205 @@
+package com.clubsport;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class AssistanceControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private EvenementRepository evenementRepository;
+
+    @Autowired
+    private AssistanceContributionRepository contributionRepository;
+
+    @Autowired
+    private MembreRepository membreRepository;
+
+    @Autowired
+    private AssistanceService assistanceService;
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void newEventsDefaultToOpenAndCanBeCreated() throws Exception {
+        Membre beneficiaire = membreRepository.saveAndFlush(
+                new Membre("Dupont", "Aline", "12345678", "aline@example.com"));
+        mockMvc.perform(get("/assistance/evenements"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bénéficiaire")))
+                .andExpect(content().string(containsString(
+                        "value=\"" + beneficiaire.getId() + "\">Dupont Aline")));
+
+        mockMvc.perform(post("/assistance/evenements")
+                        .with(csrf())
+                        .param("beneficiaireId", beneficiaire.getId().toString())
+                        .param("type", "MALADIE")
+                        .param("dateEvenement", LocalDate.now().toString()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/assistance/evenements"))
+                .andExpect(flash().attribute("success", "L’événement a été créé."));
+
+        Evenement evenement = evenementRepository.findAll().get(0);
+        org.assertj.core.api.Assertions.assertThat(evenement.getStatut()).isEqualTo(EvenementStatut.OUVERT);
+        org.assertj.core.api.Assertions.assertThat(evenement.getBeneficiaire())
+                .isEqualTo("Dupont Aline");
+        org.assertj.core.api.Assertions.assertThat(evenement.getBeneficiaireMembre().getId())
+                .isEqualTo(beneficiaire.getId());
+        mockMvc.perform(get("/assistance"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Dupont Aline")));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void recordsContributionForOpenEventWithTodayAsDefaultDate() throws Exception {
+        Membre contributeur = membreRepository.saveAndFlush(
+                new Membre("Martin", "Paul", "12345678", "paul@example.com"));
+        Evenement evenement = evenementRepository.saveAndFlush(
+                new Evenement("Aline Dupont", TypeEvenement.NAISSANCE, LocalDate.now()));
+
+        mockMvc.perform(get("/assistance"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "value=\"" + LocalDate.now().toString() + "\"")))
+                .andExpect(content().string(containsString("Aline Dupont")));
+        mockMvc.perform(post("/assistance")
+                        .with(csrf())
+                        .param("evenementId", evenement.getId().toString())
+                        .param("contributeurId", contributeur.getId().toString())
+                        .param("montant", "15000")
+                        .param("dateContribution", LocalDate.now().toString()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/assistance"))
+                .andExpect(flash().attribute(
+                        "success", "La contribution d’assistance a été enregistrée."));
+
+        org.assertj.core.api.Assertions.assertThat(assistanceService.totalCollecte(evenement.getId()))
+                .isEqualTo(new BigDecimal("15000"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void preventsEventBeneficiaryFromContributingToTheirEvent() throws Exception {
+        Membre beneficiaire = membreRepository.saveAndFlush(
+                new Membre("Dupont", "Aline", "12345678", "aline@example.com"));
+        Evenement evenement = evenementRepository.saveAndFlush(
+                new Evenement(beneficiaire, TypeEvenement.MALADIE, LocalDate.now()));
+
+        mockMvc.perform(post("/assistance")
+                        .with(csrf())
+                        .param("evenementId", evenement.getId().toString())
+                        .param("contributeurId", beneficiaire.getId().toString())
+                        .param("montant", "15000")
+                        .param("dateContribution", LocalDate.now().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "Le bénéficiaire de cet événement ne peut pas contribuer à celui-ci.")));
+
+        org.assertj.core.api.Assertions.assertThat(contributionRepository.count()).isZero();
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void closingHidesEventFromPaymentsAndKeepsItsHistoryAndTotals() throws Exception {
+        Membre contributeur = membreRepository.saveAndFlush(
+                new Membre("Martin", "Paul", "12345678", "paul@example.com"));
+        Evenement evenement = evenementRepository.saveAndFlush(
+                new Evenement("Aline Dupont", TypeEvenement.MALADIE, LocalDate.now()));
+        contributionRepository.saveAndFlush(new AssistanceContribution(
+                evenement, contributeur, new BigDecimal("25000"), LocalDate.now()));
+
+        mockMvc.perform(get("/assistance/evenements"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("name=\"_csrf\"")))
+                .andExpect(content().string(containsString("/assistance/evenements/"
+                        + evenement.getId() + "/cloturer")));
+        mockMvc.perform(post("/assistance/evenements/{id}/cloturer", evenement.getId()).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/assistance/evenements"));
+
+        org.assertj.core.api.Assertions.assertThat(
+                evenementRepository.findById(evenement.getId()).orElseThrow().getStatut())
+                .isEqualTo(EvenementStatut.CLOTURE);
+
+        mockMvc.perform(get("/assistance"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("Aline Dupont — Maladie"))));
+        mockMvc.perform(get("/assistance/evenements"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Aucun événement ouvert.")))
+                .andExpect(content().string(not(containsString("Aline Dupont"))));
+
+        mockMvc.perform(get("/assistance/clotures"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Aline Dupont")))
+                .andExpect(content().string(containsString("Maladie")))
+                .andExpect(content().string(containsString("25.000")))
+                .andExpect(content().string(containsString("Détails")));
+        mockMvc.perform(get("/assistance/clotures/{id}", evenement.getId()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Martin Paul")))
+                .andExpect(content().string(containsString("25.000")));
+
+        mockMvc.perform(post("/assistance")
+                        .with(csrf())
+                        .param("evenementId", evenement.getId().toString())
+                        .param("contributeurId", contributeur.getId().toString())
+                        .param("montant", "5000")
+                        .param("dateContribution", LocalDate.now().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Cet événement est clôturé.")));
+
+        org.assertj.core.api.Assertions.assertThat(contributionRepository.count()).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(assistanceService.totalCollecte(evenement.getId()))
+                .isEqualTo(new BigDecimal("25000"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void rejectsPaymentForClosedEventAndDoesNotReopenIt() throws Exception {
+        Membre contributeur = membreRepository.saveAndFlush(
+                new Membre("Martin", "Paul", "12345678", "paul@example.com"));
+        Evenement evenement = evenementRepository.saveAndFlush(
+                new Evenement("Aline Dupont", TypeEvenement.DEUIL, LocalDate.now()));
+        assistanceService.cloturerEvenement(evenement.getId());
+
+        mockMvc.perform(post("/assistance")
+                        .with(csrf())
+                        .param("evenementId", evenement.getId().toString())
+                        .param("contributeurId", contributeur.getId().toString())
+                        .param("montant", "1000")
+                        .param("dateContribution", LocalDate.now().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Cet événement est clôturé.")));
+
+        org.assertj.core.api.Assertions.assertThat(contributionRepository.count()).isZero();
+        org.assertj.core.api.Assertions.assertThat(
+                evenementRepository.findById(evenement.getId()).orElseThrow().getStatut())
+                .isEqualTo(EvenementStatut.CLOTURE);
+    }
+}

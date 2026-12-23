@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Assistance | Sport-Club</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('assistance')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Assistance')}"></header>
+        <main class="page-shell">
+            <p class="page-intro">Enregistrez les contributions d’assistance aux événements du club.</p>
+
+            <div class="member-toolbar assistance-toolbar">
+                <a class="btn btn-secondary" th:href="@{/assistance/evenements}">Gérer les événements</a>
+                <a class="btn btn-secondary" th:href="@{/assistance/clotures}">Événements clôturés</a>
+            </div>
+
+            <div class="toast-notification" role="status" aria-live="polite" th:if="${success}">
+                <span th:text="${success}"></span>
+                <button class="toast-close" type="button" aria-label="Fermer la notification">×</button>
+            </div>
+
+            <section class="settings-card assistance-card">
+                <h2>Nouvelle contribution</h2>
+                <p class="settings-status" th:if="${#lists.isEmpty(evenements)}">
+                    Aucun événement ouvert. Créez un événement pour pouvoir enregistrer une contribution.
+                </p>
+                <p class="settings-status" th:if="${#lists.isEmpty(membres)}">
+                    Aucun membre n’est enregistré comme contributeur.
+                </p>
+                <form class="settings-form" th:action="@{/assistance}" th:object="${contributionForm}" method="post">
+                    <div class="form-field">
+                        <label for="evenementId">Événement ouvert</label>
+                        <select id="evenementId" th:field="*{evenementId}" required>
+                            <option value="">Sélectionnez un événement</option>
+                            <option th:each="ligne : ${evenements}" th:value="${ligne.evenement.id}"
+                                    th:attr="data-beneficiaire-id=${ligne.evenement.beneficiaireMembre != null ? ligne.evenement.beneficiaireMembre.id : ''}"
+                                    th:text="|${ligne.evenement.beneficiaire} — ${ligne.evenement.type.libelle} (${#temporals.format(ligne.evenement.dateEvenement, 'dd/MM/yyyy')})|">
+                            </option>
+                        </select>
+                        <small class="field-error" th:if="${#fields.hasErrors('evenementId')}"
+                               th:errors="*{evenementId}"></small>
+                    </div>
+                    <div class="form-field">
+                        <label for="contributeurId">Contributeur</label>
+                        <select id="contributeurId" th:field="*{contributeurId}" required>
+                            <option value="">Sélectionnez un membre</option>
+                            <option th:each="membre : ${membres}" th:value="${membre.id}"
+                                    th:text="|${membre.nom} ${membre.prenom}|"></option>
+                        </select>
+                        <small class="field-error" th:if="${#fields.hasErrors('contributeurId')}"
+                               th:errors="*{contributeurId}"></small>
+                    </div>
+                    <div class="form-field">
+                        <label for="montant">Montant (FBu)</label>
+                        <input id="montant" th:field="*{montant}" type="number" min="1" step="1" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('montant')}"
+                               th:errors="*{montant}"></small>
+                    </div>
+                    <div class="form-field">
+                        <label for="dateContribution">Date de contribution</label>
+                        <input id="dateContribution" name="dateContribution" type="date"
+                               th:value="${#temporals.format(contributionForm.dateContribution, 'yyyy-MM-dd')}"
+                               th:attr="max=${#temporals.format(maxDate, 'yyyy-MM-dd')}" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('dateContribution')}"
+                               th:errors="*{dateContribution}"></small>
+                    </div>
+                    <div class="dialog-actions">
+                        <button class="btn btn-primary" type="submit"
+                                th:disabled="${#lists.isEmpty(evenements) or #lists.isEmpty(membres)}">
+                            Enregistrer la contribution
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <footer class="page-footer">
+                <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
+            </footer>
+        </main>
+    </div>
+</div>
+<script th:if="${success}">
+    const toast = document.querySelector(".toast-notification");
+    const dismissToast = () => {
+        toast.classList.add("toast-hidden");
+        window.setTimeout(() => toast.remove(), 200);
+    };
+    toast.querySelector(".toast-close").addEventListener("click", dismissToast);
+    window.setTimeout(dismissToast, 5000);
+</script>
+<script>
+    const eventSelect = document.getElementById("evenementId");
+    const contributorSelect = document.getElementById("contributeurId");
+
+    function updateAvailableContributors() {
+        const selectedEvent = eventSelect.selectedOptions[0];
+        const beneficiaryId = selectedEvent?.dataset.beneficiaireId;
+        Array.from(contributorSelect.options).forEach((option) => {
+            const isBeneficiary = Boolean(option.value && beneficiaryId && option.value === beneficiaryId);
+            option.disabled = isBeneficiary;
+            option.hidden = isBeneficiary;
+            if (isBeneficiary && option.selected) {
+                contributorSelect.value = "";
+            }
+        });
+    }
+
+    eventSelect.addEventListener("change", updateAvailableContributors);
+    updateAvailableContributors();
+</script>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
+</body>
+</html>

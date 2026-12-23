@@ -3,18 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Paramètres | ClubSport</title>
+    <title>Paramètres | Sport-Club</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('settings')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Paramètres')}"></header>
 <main class="page-shell">
-    <header class="page-header">
-        <div>
-            <p class="eyebrow">CLUBSPORT</p>
-            <h1>Paramètres des cotisations</h1>
-            <p class="page-intro">Définissez la date de début du cycle et le montant de la cotisation.</p>
-        </div>
-    </header>
+    <p class="page-intro">Définissez la date de début du cycle et le montant de la cotisation.</p>
 
     <div class="settings-card">
         <p class="settings-status" th:if="${hasSavedSettings}">
@@ -70,5 +68,8 @@
     toast.querySelector(".toast-close").addEventListener("click", dismissToast);
     window.setTimeout(dismissToast, 5000);
 </script>
+</div>
+</div>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
 </body>
 </html>

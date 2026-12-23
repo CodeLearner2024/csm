@@ -3,18 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Rapports | ClubSport</title>
+    <title>Rapports | Sport-Club</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('reports')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Rapports')}"></header>
 <main class="page-shell">
-    <header class="page-header">
-        <div>
-            <p class="eyebrow">CLUBSPORT</p>
-            <h1>Rapports</h1>
-            <p class="page-intro">Consultez les cotisations enregistrées pour votre club.</p>
-        </div>
-    </header>
+    <p class="page-intro">Consultez les cotisations enregistrées pour votre club.</p>
 
     <section class="report-choices" aria-label="Choisir un rapport">
         <a class="report-choice" th:href="@{/rapports/mensuel}">
@@ -49,5 +47,8 @@
         <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
     </footer>
 </main>
+</div>
+</div>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
 </body>
 </html>

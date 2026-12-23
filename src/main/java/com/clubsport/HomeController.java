@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
@@ -35,18 +36,24 @@ public class HomeController {
     private final CotisationService cotisationService;
     private final RapportService rapportService;
     private final RapportPdfService rapportPdfService;
+    private final RapportExcelService rapportExcelService;
+    private final AssistanceService assistanceService;
 
     public HomeController(
             MembreService membreService,
             ParametreCotisationService parametreCotisationService,
             CotisationService cotisationService,
             RapportService rapportService,
-            RapportPdfService rapportPdfService) {
+            RapportPdfService rapportPdfService,
+            RapportExcelService rapportExcelService,
+            AssistanceService assistanceService) {
         this.membreService = membreService;
         this.parametreCotisationService = parametreCotisationService;
         this.cotisationService = cotisationService;
         this.rapportService = rapportService;
         this.rapportPdfService = rapportPdfService;
+        this.rapportExcelService = rapportExcelService;
+        this.assistanceService = assistanceService;
     }
 
     @InitBinder
@@ -64,7 +71,10 @@ public class HomeController {
         model.addAttribute("stats", new DashboardStats(
                 membreService.count(),
                 cotisationService.totalMontants(),
-                BigDecimal.ZERO));
+                BigDecimal.ZERO,
+                assistanceService.totalCollecteEvenementsOuverts(),
+                assistanceService.nombreEvenementsOuverts()));
+        model.addAttribute("monthlyChart", cotisationService.monthlyTotals(YearMonth.now()));
         return "home";
     }
 
@@ -145,6 +155,41 @@ public class HomeController {
         return pdfResponse(pdf, "rapport-date-" + form.getDate() + ".pdf");
     }
 
+    @GetMapping("/rapports/mensuel/excel")
+    public ResponseEntity<byte[]> exportMonthlyReportExcel(
+            @Valid @ModelAttribute("rapportForm") RapportMensuelForm form,
+            BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            return ResponseEntity.badRequest().build();
+        }
+        byte[] excel = rapportExcelService.generer(
+                rapportService.rapportMensuel(YearMonth.of(form.getAnnee(), form.getMois())));
+        return excelResponse(excel,
+                "Rapport-mensuel-" + form.getAnnee() + "-" + form.getMois() + ".xlsx");
+    }
+
+    @GetMapping("/rapports/date/excel")
+    public ResponseEntity<byte[]> exportDateReportExcel(
+            @Valid @ModelAttribute("rapportDateForm") RapportDateForm form,
+            BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            return ResponseEntity.badRequest().build();
+        }
+        byte[] excel = rapportExcelService.generer(rapportService.rapportJournalier(form.getDate()));
+        return excelResponse(excel, "rapport-journalier-" + form.getDate() + ".xlsx");
+    }
+
+    private ResponseEntity<byte[]> excelResponse(byte[] excel, String filename) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(filename, StandardCharsets.UTF_8)
+                        .build()
+                        .toString())
+                .body(excel);
+    }
+
     private ResponseEntity<byte[]> pdfResponse(byte[] pdf, String filename) {
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
@@ -162,8 +207,12 @@ public class HomeController {
     }
 
     @GetMapping("/membres")
-    public String members(@ModelAttribute("membreForm") MembreForm membreForm, Model model) {
-        model.addAttribute("membres", membreService.findAll());
+    public String members(
+            @RequestParam(defaultValue = "") String q,
+            @ModelAttribute("membreForm") MembreForm membreForm,
+            Model model) {
+        model.addAttribute("membres", membreService.searchByName(q));
+        model.addAttribute("q", q);
         model.addAttribute("openDialog", false);
         return "membres";
     }
@@ -245,14 +294,27 @@ public class HomeController {
     }
 
     @GetMapping("/cotisations")
-    public String contributions(@ModelAttribute("cotisationForm") CotisationForm form, Model model) {
+    public String contributions(
+            @RequestParam(defaultValue = "") String q,
+            @ModelAttribute("cotisationForm") CotisationForm form,
+            Model model) {
         if (form.getDatePaiement() == null) {
             form.setDatePaiement(LocalDate.now());
         }
-        model.addAttribute("cotisations", cotisationService.findAll());
-        model.addAttribute("membres", membreService.findAll());
-        model.addAttribute("openDialog", false);
-        model.addAttribute("maxDate", LocalDate.now());
+        populateContributionPage(form, model, q, false);
+        return "cotisations";
+    }
+
+    @GetMapping("/cotisations/{id}/modifier")
+    public String editContribution(@PathVariable long id, Model model) {
+        Cotisation cotisation = cotisationService.findById(id);
+        CotisationForm form = new CotisationForm();
+        form.setId(cotisation.getId());
+        form.setDatePaiement(cotisation.getDatePaiement());
+        form.setMembreId(cotisation.getMembre().getId());
+        form.setMontant(cotisation.getMontant());
+        model.addAttribute("editing", true);
+        populateContributionPage(form, model, "", true);
         return "cotisations";
     }
 
@@ -267,16 +329,54 @@ public class HomeController {
         }
 
         if (bindingResult.hasErrors()) {
-            model.addAttribute("cotisations", cotisationService.findAll());
-            model.addAttribute("membres", membreService.findAll());
-            model.addAttribute("openDialog", true);
-            model.addAttribute("maxDate", LocalDate.now());
+            populateContributionPage(form, model, "", true);
             return "cotisations";
         }
 
         cotisationService.create(form);
         redirectAttributes.addFlashAttribute("success", "La cotisation a été enregistrée avec succès.");
         return "redirect:/cotisations";
+    }
+
+    @PostMapping("/cotisations/{id}")
+    public String updateContribution(
+            @PathVariable long id,
+            @Valid @ModelAttribute("cotisationForm") CotisationForm form,
+            BindingResult bindingResult,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+        cotisationService.findById(id);
+        form.setId(id);
+        if (!bindingResult.hasFieldErrors("membreId") && !cotisationService.membreExists(form.getMembreId())) {
+            bindingResult.rejectValue("membreId", "missing", "Le membre sélectionné n’existe pas.");
+        }
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("editing", true);
+            populateContributionPage(form, model, "", true);
+            return "cotisations";
+        }
+
+        cotisationService.update(id, form);
+        redirectAttributes.addFlashAttribute("success", "La cotisation a été modifiée avec succès.");
+        return "redirect:/cotisations";
+    }
+
+    @PostMapping("/cotisations/{id}/supprimer")
+    public String deleteContribution(@PathVariable long id, RedirectAttributes redirectAttributes) {
+        cotisationService.delete(id);
+        redirectAttributes.addFlashAttribute("success", "La cotisation a été supprimée avec succès.");
+        return "redirect:/cotisations";
+    }
+
+    private void populateContributionPage(CotisationForm form, Model model, String query, boolean openDialog) {
+        model.addAttribute("cotisationForm", form);
+        model.addAttribute("q", query);
+        model.addAttribute("cotisations", cotisationService.searchByMemberName(query));
+        model.addAttribute("membres", membreService.findAll());
+        model.addAttribute("openDialog", openDialog);
+        model.addAttribute("editing", form.getId() != null);
+        model.addAttribute("maxDate", LocalDate.now());
     }
 
     @GetMapping("/parametres")

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Détails de l’événement clôturé | Sport-Club</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('assistance')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Détails de l’événement')}"></header>
+        <main class="page-shell">
+            <section class="settings-card">
+                <h2 th:text="${evenement.beneficiaire}">Bénéficiaire</h2>
+                <p class="settings-status">
+                    <span th:text="${evenement.type.libelle}">Type</span> ·
+                    <span th:text="${#temporals.format(evenement.dateEvenement, 'dd/MM/yyyy')}">Date</span>
+                </p>
+                <p class="stat-label">Total collecté</p>
+                <p class="stat-value">
+                    <span th:text="${#numbers.formatInteger(totalCollecte, 1, 'POINT')}">0</span>
+                    <span class="stat-currency">FBu</span>
+                </p>
+            </section>
+            <div class="table-scroll">
+                <table class="member-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Date de contribution</th>
+                        <th scope="col">Contributeur</th>
+                        <th scope="col">Montant (FBu)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(contributions)}">
+                        <td class="empty-state" colspan="3">Aucune contribution enregistrée.</td>
+                    </tr>
+                    <tr th:each="contribution : ${contributions}">
+                        <td th:text="${#temporals.format(contribution.dateContribution, 'dd/MM/yyyy')}"></td>
+                        <td th:text="|${contribution.contributeur.nom} ${contribution.contributeur.prenom}|"></td>
+                        <td th:text="${#numbers.formatInteger(contribution.montant, 1, 'POINT')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <footer class="page-footer">
+                <a class="btn btn-secondary" th:href="@{/assistance/clotures}">Retour à l’historique</a>
+            </footer>
+        </main>
+    </div>
+</div>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
+</body>
+</html>

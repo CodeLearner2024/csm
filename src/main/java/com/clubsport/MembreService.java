@@ -27,8 +27,24 @@ public class MembreService {
     }
 
     @Transactional(readOnly = true)
+    public List<Membre> searchByName(String query) {
+        String normalizedQuery = query == null ? "" : query.trim();
+        if (normalizedQuery.isEmpty()) {
+            return findAll();
+        }
+        Sort sort = Sort.by(Sort.Order.asc("nom"), Sort.Order.asc("prenom"));
+        return membreRepository.findByNomContainingIgnoreCaseOrPrenomContainingIgnoreCase(
+                normalizedQuery, normalizedQuery, sort);
+    }
+
+    @Transactional(readOnly = true)
     public long count() {
         return membreRepository.count();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean exists(long id) {
+        return membreRepository.existsById(id);
     }
 
     @Transactional(readOnly = true)

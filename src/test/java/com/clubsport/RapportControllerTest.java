@@ -8,7 +8,9 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -33,6 +35,12 @@ class RapportControllerTest {
     @Autowired
     private CotisationRepository cotisationRepository;
 
+    @Autowired
+    private AssistanceContributionRepository assistanceRepository;
+
+    @Autowired
+    private EvenementRepository evenementRepository;
+
     @Test
     void anonymousReportRoutesRedirectToLogin() throws Exception {
         mockMvc.perform(get("/rapports"))
@@ -50,6 +58,12 @@ class RapportControllerTest {
         mockMvc.perform(get("/rapports/date/pdf").param("date", "2026-12-22"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(header().string("Location", org.hamcrest.Matchers.endsWith("/login")));
+        mockMvc.perform(get("/rapports/mensuel/excel").param("mois", "12").param("annee", "2026"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(header().string("Location", org.hamcrest.Matchers.endsWith("/login")));
+        mockMvc.perform(get("/rapports/date/excel").param("date", "2026-12-22"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(header().string("Location", org.hamcrest.Matchers.endsWith("/login")));
     }
 
     @Test
@@ -65,12 +79,14 @@ class RapportControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Rapport mensuel")))
                 .andExpect(content().string(containsString("name=\"mois\"")))
-                .andExpect(content().string(containsString("name=\"annee\"")));
+                .andExpect(content().string(containsString("name=\"annee\"")))
+                .andExpect(content().string(containsString("Télécharger Excel")));
 
         mockMvc.perform(get("/rapports/date"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Rapport par date")))
-                .andExpect(content().string(containsString("name=\"date\"")));
+                .andExpect(content().string(containsString("name=\"date\"")))
+                .andExpect(content().string(containsString("Télécharger Excel")));
     }
 
     @Test
@@ -94,14 +110,15 @@ class RapportControllerTest {
                         .param("mois", "3")
                         .param("annee", "2026"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Total général")))
-                .andExpect(content().string(containsString("350 FBu")))
-                .andExpect(content().string(containsString("Nombre de cotisants : 2")))
+                .andExpect(content().string(containsString("Totaux")))
+                .andExpect(content().string(containsString(">350</td>")))
+                .andExpect(content().string(containsString("Cotisations (FBu)")))
+                .andExpect(content().string(containsString("Assistances (FBu)")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("11111111"))))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("aline@example.com"))))
                 .andReturn().getResponse().getContentAsString();
 
-        org.assertj.core.api.Assertions.assertThat(countOccurrences(html, "Dupont Aline")).isEqualTo(2);
+        org.assertj.core.api.Assertions.assertThat(countOccurrences(html, ">Dupont</td>")).isEqualTo(2);
         org.assertj.core.api.Assertions.assertThat(html.indexOf(">300</td>"))
                 .isLessThan(html.indexOf(">50</td>"));
         org.assertj.core.api.Assertions.assertThat(html).doesNotContain(">900</td>");
@@ -120,10 +137,10 @@ class RapportControllerTest {
                         .param("annee", "2026"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Décembre 2026")))
-                .andExpect(content().string(containsString("Ndaye Eric")))
+                .andExpect(content().string(containsString(">Ndaye</td>")))
+                .andExpect(content().string(containsString(">Eric</td>")))
                 .andExpect(content().string(containsString(">12.500</td>")))
-                .andExpect(content().string(containsString("12.500 FBu")))
-                .andExpect(content().string(containsString("Nombre de cotisants : 1")));
+                .andExpect(content().string(containsString(">0</td>")));
     }
 
     @Test
@@ -143,6 +160,125 @@ class RapportControllerTest {
                 .andExpect(content().string(containsString(">1.000</td>")))
                 .andExpect(content().string(containsString("1.000 FBu")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("9.000"))));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void monthlyReportIncludesAssistanceOnlyAndCombinesAmountsForSameMember() throws Exception {
+        Membre beneficiary = membreRepository.saveAndFlush(
+                new Membre("Benef", "Alice", "11111111", "benef@example.com"));
+        Membre assistanceOnly = membreRepository.saveAndFlush(
+                new Membre("Ndaye", "Eric", "22222222", "eric@example.com"));
+        Membre both = membreRepository.saveAndFlush(
+                new Membre("Ndaye", "Jean", "33333333", "jean@example.com"));
+        Evenement assistanceOnlyEvent = evenementRepository.saveAndFlush(
+                new Evenement(beneficiary, TypeEvenement.MALADIE, LocalDate.of(2026, 1, 2)));
+        Evenement bothEvent = evenementRepository.saveAndFlush(
+                new Evenement(beneficiary, TypeEvenement.DEUIL, LocalDate.of(2026, 1, 3)));
+        assistanceRepository.saveAndFlush(new AssistanceContribution(
+                assistanceOnlyEvent, assistanceOnly, new BigDecimal("8000"), LocalDate.of(2026, 3, 10)));
+        assistanceRepository.saveAndFlush(new AssistanceContribution(
+                bothEvent, both, new BigDecimal("7000"), LocalDate.of(2026, 3, 11)));
+        cotisationRepository.saveAndFlush(new Cotisation(
+                LocalDate.of(2026, 3, 12), both, new BigDecimal("5000")));
+
+        String html = mockMvc.perform(get("/rapports/mensuel")
+                        .param("mois", "3")
+                        .param("annee", "2026"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Ndaye")))
+                .andExpect(content().string(containsString(">8.000</td>")))
+                .andExpect(content().string(containsString(">7.000</td>")))
+                .andExpect(content().string(containsString(">5.000</td>")))
+                .andExpect(content().string(containsString(">12.000</td>")))
+                .andReturn().getResponse().getContentAsString();
+
+        org.assertj.core.api.Assertions.assertThat(html).contains(">0</td>");
+        org.assertj.core.api.Assertions.assertThat(html).doesNotContain("benef@example.com");
+        org.assertj.core.api.Assertions.assertThat(countOccurrences(html, ">Ndaye</td>")).isEqualTo(2);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void dailyReportIncludesClosedEventPaymentByContributionDate() throws Exception {
+        Membre beneficiary = membreRepository.saveAndFlush(
+                new Membre("Dupont", "Aline", "11111111", "aline@example.com"));
+        Membre contributor = membreRepository.saveAndFlush(
+                new Membre("Martin", "Paul", "22222222", "paul@example.com"));
+        Evenement event = evenementRepository.saveAndFlush(
+                new Evenement(beneficiary, TypeEvenement.MALADIE, LocalDate.of(2026, 1, 5)));
+        event.cloturer();
+        evenementRepository.saveAndFlush(event);
+        assistanceRepository.saveAndFlush(new AssistanceContribution(
+                event, contributor, new BigDecimal("15000"), LocalDate.of(2026, 12, 22)));
+
+        mockMvc.perform(get("/rapports/date").param("date", "2026-12-22"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Martin")))
+                .andExpect(content().string(containsString("Assistance")))
+                .andExpect(content().string(containsString("Maladie — Dupont Aline")))
+                .andExpect(content().string(containsString("15.000 FBu")))
+                .andExpect(content().string(containsString("Total des assistances")));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void monthlyAndDailyExcelExportsHaveRequestedColumnsAndTotals() throws Exception {
+        Membre beneficiary = membreRepository.saveAndFlush(
+                new Membre("Dupont", "Aline", "11111111", "aline@example.com"));
+        Membre contributor = membreRepository.saveAndFlush(
+                new Membre("Martin", "Paul", "22222222", "paul@example.com"));
+        Evenement event = evenementRepository.saveAndFlush(
+                new Evenement(beneficiary, TypeEvenement.MARIAGE, LocalDate.of(2026, 1, 1)));
+        event.cloturer();
+        evenementRepository.saveAndFlush(event);
+        cotisationRepository.saveAndFlush(new Cotisation(
+                LocalDate.of(2026, 12, 22), contributor, new BigDecimal("5000")));
+        assistanceRepository.saveAndFlush(new AssistanceContribution(
+                event, contributor, new BigDecimal("7000"), LocalDate.of(2026, 12, 22)));
+
+        byte[] monthly = mockMvc.perform(get("/rapports/mensuel/excel")
+                        .param("mois", "12").param("annee", "2026"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .andReturn().getResponse().getContentAsByteArray();
+        try (var workbook = WorkbookFactory.create(new ByteArrayInputStream(monthly))) {
+            var sheet = workbook.getSheetAt(0);
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(0).getCell(0).getStringCellValue())
+                    .isEqualTo("Nom");
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(0).getCell(2).getStringCellValue())
+                    .isEqualTo("Cotisations");
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(0).getCell(3).getStringCellValue())
+                    .isEqualTo("Assistances");
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(1).getCell(2).getNumericCellValue())
+                    .isEqualTo(5000);
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(1).getCell(3).getNumericCellValue())
+                    .isEqualTo(7000);
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(1).getCell(4).getNumericCellValue())
+                    .isEqualTo(12000);
+        }
+
+        byte[] daily = mockMvc.perform(get("/rapports/date/excel").param("date", "2026-12-22"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+        try (var workbook = WorkbookFactory.create(new ByteArrayInputStream(daily))) {
+            var sheet = workbook.getSheetAt(0);
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(0).getCell(2).getStringCellValue())
+                    .isEqualTo("Type");
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(0).getCell(3).getStringCellValue())
+                    .isEqualTo("Événement");
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(1).getCell(2).getStringCellValue())
+                    .isEqualTo("Assistance");
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(1).getCell(3).getStringCellValue())
+                    .isEqualTo("Mariage — Dupont Aline");
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(2).getCell(2).getStringCellValue())
+                    .isEqualTo("Cotisation");
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(5).getCell(0).getStringCellValue())
+                    .isEqualTo("Total général");
+            org.assertj.core.api.Assertions.assertThat(sheet.getRow(5).getCell(4).getNumericCellValue())
+                    .isEqualTo(12000);
+        }
     }
 
     @Test
@@ -179,8 +315,9 @@ class RapportControllerTest {
                         .param("mois", "2")
                         .param("annee", "2026"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Aucune cotisation n’a été enregistrée pour ce mois.")))
-                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Total général"))));
+                .andExpect(content().string(containsString("Aucun paiement n’a été enregistré pour ce mois.")))
+                .andExpect(content().string(containsString("Totaux")))
+                .andExpect(content().string(containsString(">0</td>")));
     }
 
     @Test
@@ -188,7 +325,7 @@ class RapportControllerTest {
     void emptyDateShowsEmptyMessage() throws Exception {
         mockMvc.perform(get("/rapports/date").param("date", "2026-12-22"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Aucune cotisation n’a été enregistrée à cette date.")));
+                .andExpect(content().string(containsString("Aucun paiement n’a été enregistré à cette date.")));
     }
 
     private int countOccurrences(String content, String text) {

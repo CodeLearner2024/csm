@@ -3,20 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Membres | ClubSport</title>
+    <title>Membres | Sport-Club</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('members')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Membres')}"></header>
 <main class="page-shell">
-    <header class="page-header">
-        <div>
-            <p class="eyebrow">CLUBSPORT</p>
-            <h1>Gestion des membres</h1>
-            <p class="page-intro">Ajoutez et consultez les membres de votre club.</p>
-        </div>
-    </header>
+    <p class="page-intro">Ajoutez et consultez les membres de votre club.</p>
 
     <div class="member-toolbar">
+        <form class="member-search" th:action="@{/membres}" method="get">
+            <label for="member-query">Rechercher par nom ou prénom</label>
+            <input id="member-query" name="q" type="search" th:value="${q}" placeholder="Nom ou prénom">
+            <button class="btn btn-secondary" type="submit">Rechercher</button>
+        </form>
         <button class="btn btn-primary" type="button" id="open-member-dialog">Nouveau</button>
     </div>
 
@@ -42,7 +45,10 @@
             </thead>
             <tbody>
             <tr th:if="${#lists.isEmpty(membres)}">
-                <td class="empty-state" colspan="5">Aucun membre pour le moment.</td>
+                <td class="empty-state" colspan="5"
+                    th:text="${#strings.isEmpty(q)} ? 'Aucun membre pour le moment.' : 'Aucun membre ne correspond à cette recherche.'">
+                    Aucun membre pour le moment.
+                </td>
             </tr>
             <tr th:each="membre : ${membres}">
                 <td th:text="${membre.nom}"></td>
@@ -135,6 +141,8 @@
         <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
     </footer>
 </main>
+</div>
+</div>
 <script>
     const memberDialog = document.getElementById("member-dialog");
     document.getElementById("open-member-dialog").addEventListener("click", () => memberDialog.showModal());
@@ -176,5 +184,6 @@
         window.setTimeout(dismissToast, 5000);
     }
 </script>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
 </body>
 </html>

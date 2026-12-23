@@ -4,161 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6f7f9">
-    <title>Connexion | ClubSport</title>
+    <title>Connexion | Sport-Club</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
-    <style>
-        :root {
-            color-scheme: light;
-            font-family: Inter, "Segoe UI", Arial, sans-serif;
-            color: #20232a;
-            background: #f6f7f9;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-            margin: 0;
-            display: grid;
-            place-items: center;
-            padding: 24px;
-            background:
-                radial-gradient(ellipse at 15% 15%, rgba(255, 108, 55, .08), transparent 35%),
-                #f6f7f9;
-        }
-
-        .login-card {
-            width: min(100%, 420px);
-            padding: 40px;
-            background: #fff;
-            border: 1px solid #e8e9ec;
-            border-radius: 16px;
-            box-shadow: 0 18px 55px rgba(32, 35, 42, .08);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 32px;
-            font-size: 18px;
-            font-weight: 700;
-            letter-spacing: -.3px;
-        }
-
-        .brand-mark {
-            display: grid;
-            width: 40px;
-            height: 40px;
-            place-items: center;
-            border-radius: 12px;
-            background: #ff6c37;
-            color: #fff;
-            font-size: 17px;
-        }
-
-        h1 {
-            margin: 0;
-            font-size: 26px;
-            letter-spacing: -.7px;
-        }
-
-        .intro {
-            margin: 9px 0 28px;
-            color: #6b7079;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        label {
-            display: block;
-            margin: 18px 0 8px;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        input {
-            width: 100%;
-            min-height: 36px;
-            padding: 0 10px;
-            border: 1px solid #d9dce1;
-            border-radius: 8px;
-            background: #fff;
-            color: #20232a;
-            font: inherit;
-            font-size: 14px;
-        }
-
-        input:focus {
-            border-color: #ff6c37;
-            outline: 3px solid rgba(255, 108, 55, .16);
-        }
-
-        .login-card button {
-            width: 100%;
-            min-height: 46px;
-            margin-top: 24px;
-        }
-
-        .message {
-            margin: 0 0 16px;
-            padding: 11px 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            line-height: 1.45;
-        }
-
-        .error {
-            border: 1px solid #f4c7c7;
-            background: #fff4f3;
-            color: #a52e2e;
-        }
-
-        .success {
-            border: 1px solid #cce8d5;
-            background: #f1fbf4;
-            color: #23683a;
-        }
-
-        @media (max-width: 480px) {
-            body {
-                padding: 16px;
-            }
-
-            .login-card {
-                padding: 30px 24px;
-            }
-        }
-    </style>
 </head>
-<body>
+<body class="login-page">
 <main class="login-card">
-    <div class="brand">
-        <span class="brand-mark" aria-hidden="true">C</span>
-        <span>ClubSport</span>
-    </div>
+    <img class="login-photo" th:src="@{/images/login.jpg}" alt="Photo du club sportif">
+    <section class="login-content">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span>Sport-Club</span>
+        </div>
 
-    <h1>Bon retour</h1>
-    <p class="intro">Connectez-vous pour accéder à la gestion de votre club.</p>
+        <h1>Connexion</h1>
 
-    <div class="message error" role="alert" th:if="${param.error}">
-        Identifiant ou mot de passe invalide.
-    </div>
-    <div class="message success" role="status" th:if="${param.logout}">
-        Vous avez été déconnecté.
-    </div>
+        <div class="message error" role="alert" th:if="${param.error}">
+            Identifiant ou mot de passe invalide.
+        </div>
+        <div class="message success" role="status" th:if="${param.logout}">
+            Vous avez été déconnecté.
+        </div>
 
-    <form th:action="@{/login}" method="post">
-        <label for="username">Nom d’utilisateur</label>
-        <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+        <form th:action="@{/login}" method="post">
+            <label for="username">Nom d'utilisateur</label>
+            <input id="username" name="username" type="text" autocomplete="username" required autofocus>
 
-        <label for="password">Mot de passe</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <label for="password">Mot de passe</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
 
-        <button class="btn btn-primary" type="submit">Se connecter</button>
-    </form>
+            <button class="btn btn-primary" type="submit">Se connecter</button>
+        </form>
+    </section>
 </main>
 </body>
 </html>

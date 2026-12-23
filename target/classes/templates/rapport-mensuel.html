@@ -3,18 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Rapport mensuel | ClubSport</title>
+    <title>Rapport mensuel | Sport-Club</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('reports')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Rapport mensuel')}"></header>
 <main class="page-shell">
-    <header class="page-header">
-        <div>
-            <p class="eyebrow">CLUBSPORT · RAPPORTS</p>
-            <h1>Rapport mensuel</h1>
-            <p class="page-intro">Total des cotisations reçues par membre pour le mois choisi.</p>
-        </div>
-    </header>
+    <p class="page-intro">Cotisations et contributions d’assistance reçues par membre pour le mois choisi.</p>
 
     <form class="report-filter" th:action="@{/rapports/mensuel}" th:object="${rapportForm}" method="get">
         <div class="form-field">
@@ -40,30 +38,40 @@
            th:href="@{/rapports/mensuel/pdf(mois=${rapportForm.mois},annee=${rapportForm.annee})}">
             Télécharger le PDF
         </a>
+        <a class="btn btn-secondary report-export"
+           th:href="@{/rapports/mensuel/excel(mois=${rapportForm.mois},annee=${rapportForm.annee})}">
+            Télécharger Excel
+        </a>
         <p class="report-empty" th:if="${#lists.isEmpty(rapport.lignes)}">
-            Aucune cotisation n’a été enregistrée pour ce mois.
+            Aucun paiement n’a été enregistré pour ce mois.
         </p>
-        <div class="table-scroll" th:unless="${#lists.isEmpty(rapport.lignes)}">
+        <div class="table-scroll">
             <table class="member-table report-table">
                 <thead>
                 <tr>
-                    <th scope="col">Nom et prénom</th>
-                    <th scope="col">Montant (FBu)</th>
+                    <th scope="col">Nom</th>
+                    <th scope="col">Prénom</th>
+                    <th scope="col">Cotisations (FBu)</th>
+                    <th scope="col">Assistances (FBu)</th>
+                    <th scope="col">Total (FBu)</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="ligne : ${rapport.lignes}">
-                    <td th:text="|${ligne.nom} ${ligne.prenom}|"></td>
-                    <td th:text="${#numbers.formatInteger(ligne.montant, 1, 'POINT')}"></td>
+                    <td th:text="${ligne.nom}"></td>
+                    <td th:text="${ligne.prenom}"></td>
+                    <td th:text="${#numbers.formatInteger(ligne.cotisations, 1, 'POINT')}"></td>
+                    <td th:text="${#numbers.formatInteger(ligne.assistances, 1, 'POINT')}"></td>
+                    <td th:text="${#numbers.formatInteger(ligne.total, 1, 'POINT')}"></td>
+                </tr>
+                <tr class="report-total-row">
+                    <th scope="row" colspan="2">Totaux</th>
+                    <td th:text="${#numbers.formatInteger(rapport.totalCotisations, 1, 'POINT')}"></td>
+                    <td th:text="${#numbers.formatInteger(rapport.totalAssistances, 1, 'POINT')}"></td>
+                    <td th:text="${#numbers.formatInteger(rapport.totalGeneral, 1, 'POINT')}"></td>
                 </tr>
                 </tbody>
             </table>
-        </div>
-        <div class="report-summary" th:unless="${#lists.isEmpty(rapport.lignes)}">
-            <p><strong>Total général :</strong>
-                <span th:text="|${#numbers.formatInteger(rapport.total, 1, 'POINT')} FBu|"></span>
-            </p>
-            <p th:text="|Nombre de cotisants : ${rapport.nombreCotisants}|"></p>
         </div>
     </section>
 
@@ -72,5 +80,8 @@
         <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
     </footer>
 </main>
+</div>
+</div>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
 </body>
 </html>

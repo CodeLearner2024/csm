@@ -3,99 +3,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cotisations | ClubSport</title>
+    <title>Cotisations | Sport-Club</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
-<main class="page-shell">
-    <header class="page-header">
-        <div>
-            <p class="eyebrow">CLUBSPORT</p>
-            <h1>Gestion des cotisations</h1>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('contributions')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Cotisations')}"></header>
+        <main class="page-shell">
             <p class="page-intro">Enregistrez et consultez les paiements des membres.</p>
-        </div>
-    </header>
 
-    <div class="member-toolbar">
-        <button class="btn btn-primary" type="button" id="open-contribution-dialog"
-                th:disabled="${#lists.isEmpty(membres)}">Nouveau</button>
-        <p class="field-hint" th:if="${#lists.isEmpty(membres)}">
-            Ajoutez d’abord un membre avant d’enregistrer une cotisation.
-        </p>
-    </div>
+            <div class="member-toolbar">
+                <form class="member-search" th:action="@{/cotisations}" method="get">
+                    <label for="contribution-query">Rechercher par nom ou prénom</label>
+                    <input id="contribution-query" name="q" type="search" th:value="${q}"
+                           placeholder="Nom ou prénom">
+                    <button class="btn btn-secondary" type="submit">Rechercher</button>
+                </form>
+                <button class="btn btn-primary" type="button" id="open-contribution-dialog"
+                        th:disabled="${#lists.isEmpty(membres)}">Nouveau</button>
+            </div>
+            <p class="field-hint" th:if="${#lists.isEmpty(membres)}">
+                Ajoutez d’abord un membre avant d’enregistrer une cotisation.
+            </p>
 
-    <div class="table-scroll">
-        <table class="member-table contribution-table">
-            <thead>
-            <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Membre</th>
-                <th scope="col">Montant (FBu)</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:if="${#lists.isEmpty(cotisations)}">
-                <td class="empty-state" colspan="3">Aucune cotisation pour le moment.</td>
-            </tr>
-            <tr th:each="cotisation : ${cotisations}">
-                <td th:text="${#temporals.format(cotisation.datePaiement, 'dd/MM/yyyy')}"></td>
-                <td th:text="|${cotisation.membre.nom} ${cotisation.membre.prenom}|"></td>
-                <td th:text="${#numbers.formatInteger(cotisation.montant, 1, 'POINT')}"></td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
+            <div class="toast-notification" role="status" aria-live="polite" th:if="${success}">
+                <span th:text="${success}"></span>
+                <button class="toast-close" type="button" aria-label="Fermer la notification">×</button>
+            </div>
+            <div class="toast-notification toast-error" role="alert" aria-live="assertive" th:if="${error}">
+                <span th:text="${error}"></span>
+                <button class="toast-close" type="button" aria-label="Fermer la notification">×</button>
+            </div>
 
-    <dialog class="member-dialog" id="contribution-dialog" th:attr="data-open=${openDialog}">
-        <form class="member-form" th:action="@{/cotisations}" th:object="${cotisationForm}"
-              method="post" autocomplete="off">
-            <div class="dialog-header">
-                <div>
-                    <p class="eyebrow">CLUBSPORT</p>
-                    <h2>Nouvelle cotisation</h2>
+            <div class="table-scroll">
+                <table class="member-table contribution-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Membre</th>
+                        <th scope="col">Montant (FBu)</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(cotisations)}">
+                        <td class="empty-state" colspan="4"
+                            th:text="${#strings.isEmpty(q)} ? 'Aucune cotisation pour le moment.' : 'Aucune cotisation ne correspond à cette recherche.'">
+                            Aucune cotisation pour le moment.
+                        </td>
+                    </tr>
+                    <tr th:each="cotisation : ${cotisations}">
+                        <td th:text="${#temporals.format(cotisation.datePaiement, 'dd/MM/yyyy')}"></td>
+                        <td th:text="|${cotisation.membre.nom} ${cotisation.membre.prenom}|"></td>
+                        <td th:text="${#numbers.formatInteger(cotisation.montant, 1, 'POINT')}"></td>
+                        <td>
+                            <div class="member-actions">
+                                <a class="member-action"
+                                   th:href="@{/cotisations/{id}/modifier(id=${cotisation.id})}"
+                                   th:attr="aria-label=|Modifier la cotisation de ${cotisation.membre.prenom} ${cotisation.membre.nom}|"
+                                   title="Modifier la cotisation">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                        <path d="M12 20h9"></path>
+                                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                                    </svg>
+                                </a>
+                                <form class="inline-form delete-contribution-form"
+                                      th:action="@{/cotisations/{id}/supprimer(id=${cotisation.id})}" method="post">
+                                    <button class="member-action member-action-delete" type="submit"
+                                            th:attr="aria-label=|Supprimer la cotisation de ${cotisation.membre.prenom} ${cotisation.membre.nom}|"
+                                            title="Supprimer la cotisation">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                            <path d="M3 6h18"></path>
+                                            <path d="M8 6V4h8v2"></path>
+                                            <path d="m19 6-1 14H6L5 6"></path>
+                                            <path d="M10 11v5M14 11v5"></path>
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <dialog class="member-dialog" id="contribution-dialog" th:attr="data-open=${openDialog}">
+                <form class="member-form"
+                      th:action="${cotisationForm.id == null} ? @{/cotisations} : @{/cotisations/{id}(id=${cotisationForm.id})}"
+                      th:object="${cotisationForm}" method="post" autocomplete="off">
+                    <div class="dialog-header">
+                        <div>
+                            <p class="eyebrow">SPORT-CLUB</p>
+                            <h2 th:text="${editing} ? 'Modifier la cotisation' : 'Nouvelle cotisation'">
+                                Nouvelle cotisation
+                            </h2>
+                        </div>
+                        <button class="dialog-close" type="button" id="close-contribution-dialog"
+                                aria-label="Fermer">×</button>
+                    </div>
+                    <div class="form-field">
+                        <label for="datePaiement">Date du paiement</label>
+                        <input id="datePaiement" name="datePaiement" type="date"
+                               th:value="${#temporals.format(cotisationForm.datePaiement, 'yyyy-MM-dd')}"
+                               th:attr="max=${#temporals.format(maxDate, 'yyyy-MM-dd')}"
+                               autocomplete="off" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('datePaiement')}"
+                               th:errors="*{datePaiement}"></small>
+                    </div>
+                    <div class="form-field">
+                        <label for="membreId">Membre</label>
+                        <select id="membreId" th:field="*{membreId}" required>
+                            <option value="">Sélectionnez un membre</option>
+                            <option th:each="membre : ${membres}" th:value="${membre.id}"
+                                    th:text="|${membre.nom} ${membre.prenom}|"></option>
+                        </select>
+                        <small class="field-error" th:if="${#fields.hasErrors('membreId')}"
+                               th:errors="*{membreId}"></small>
+                    </div>
+                    <div class="form-field">
+                        <label for="montant">Montant (FBu)</label>
+                        <input id="montant" th:field="*{montant}" type="number" min="1" step="1"
+                               autocomplete="off" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('montant')}"
+                               th:errors="*{montant}"></small>
+                    </div>
+                    <div class="dialog-actions">
+                        <button class="btn btn-secondary" type="button" id="cancel-contribution-dialog">Annuler</button>
+                        <button class="btn btn-primary" type="submit"
+                                th:text="${editing} ? 'Enregistrer les modifications' : 'Enregistrer'">
+                            Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </dialog>
+
+            <dialog class="confirm-dialog" id="delete-contribution-confirm-dialog"
+                    aria-labelledby="delete-contribution-confirm-title">
+                <div class="confirm-dialog-content">
+                    <h2 id="delete-contribution-confirm-title">Confirmer la suppression</h2>
+                    <p>Confirmer la suppression de cette cotisation ? Cette action est définitive.</p>
+                    <div class="dialog-actions">
+                        <button class="btn btn-secondary" type="button" id="cancel-contribution-delete">Annuler</button>
+                        <button class="btn btn-danger" type="button" id="confirm-contribution-delete">
+                            Supprimer
+                        </button>
+                    </div>
                 </div>
-                <button class="dialog-close" type="button" id="close-contribution-dialog" aria-label="Fermer">×</button>
-            </div>
-            <div class="form-field">
-                <label for="datePaiement">Date du paiement</label>
-                <input id="datePaiement" name="datePaiement" type="date"
-                       th:value="${cotisationForm.datePaiement != null ? cotisationForm.datePaiement.toString() : ''}"
-                       th:attr="max=${#temporals.format(maxDate, 'yyyy-MM-dd')}"
-                       autocomplete="off" required>
-                <small class="field-error" th:if="${#fields.hasErrors('datePaiement')}"
-                       th:errors="*{datePaiement}"></small>
-            </div>
-            <div class="form-field">
-                <label for="membreId">Membre</label>
-                <select id="membreId" th:field="*{membreId}" required>
-                    <option value="">Sélectionnez un membre</option>
-                    <option th:each="membre : ${membres}" th:value="${membre.id}"
-                            th:text="|${membre.nom} ${membre.prenom}|"></option>
-                </select>
-                <small class="field-error" th:if="${#fields.hasErrors('membreId')}"
-                       th:errors="*{membreId}"></small>
-            </div>
-            <div class="form-field">
-                <label for="montant">Montant (FBu)</label>
-                <input id="montant" th:field="*{montant}" type="number" min="1" step="1"
-                       autocomplete="off" required>
-                <small class="field-error" th:if="${#fields.hasErrors('montant')}"
-                       th:errors="*{montant}"></small>
-            </div>
-            <div class="dialog-actions">
-                <button class="btn btn-secondary" type="button" id="cancel-contribution-dialog">Annuler</button>
-                <button class="btn btn-primary" type="submit">Enregistrer</button>
-            </div>
-        </form>
-    </dialog>
+            </dialog>
 
-    <footer class="page-footer">
-        <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
-    </footer>
-</main>
-<div class="toast-notification" role="status" aria-live="polite" th:if="${success}">
-    <span th:text="${success}"></span>
-    <button class="toast-close" type="button" aria-label="Fermer la notification">×</button>
+            <footer class="page-footer">
+                <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
+            </footer>
+        </main>
+    </div>
 </div>
 <script>
     const contributionDialog = document.getElementById("contribution-dialog");
@@ -108,6 +170,31 @@
     if (contributionDialog.dataset.open === "true") {
         contributionDialog.showModal();
     }
+
+    const deleteDialog = document.getElementById("delete-contribution-confirm-dialog");
+    let pendingDeleteForm = null;
+    document.querySelectorAll(".delete-contribution-form").forEach((form) => {
+        form.addEventListener("submit", (event) => {
+            if (form.dataset.confirmed !== "true") {
+                event.preventDefault();
+                pendingDeleteForm = form;
+                deleteDialog.showModal();
+            } else {
+                delete form.dataset.confirmed;
+            }
+        });
+    });
+    document.getElementById("cancel-contribution-delete").addEventListener("click", () => deleteDialog.close());
+    document.getElementById("confirm-contribution-delete").addEventListener("click", () => {
+        if (pendingDeleteForm) {
+            const formToSubmit = pendingDeleteForm;
+            pendingDeleteForm = null;
+            formToSubmit.dataset.confirmed = "true";
+            deleteDialog.close();
+            formToSubmit.requestSubmit();
+        }
+    });
+
     const toast = document.querySelector(".toast-notification");
     if (toast) {
         const dismissToast = () => {
@@ -118,5 +205,6 @@
         window.setTimeout(dismissToast, 5000);
     }
 </script>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
 </body>
 </html>

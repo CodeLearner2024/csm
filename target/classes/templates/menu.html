@@ -3,18 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Menu | ClubSport</title>
+    <title>Menu | Sport-Club</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Modules')}"></header>
 <main class="page-shell">
-    <header class="page-header">
-        <div>
-            <p class="eyebrow">CLUBSPORT</p>
-            <h1>Modules</h1>
-            <p class="page-intro">Choisissez une section pour continuer.</p>
-        </div>
-    </header>
+    <p class="page-intro">Choisissez une section pour continuer.</p>
 
     <nav class="app-grid" aria-label="Modules du club">
         <a class="app-tile" th:href="@{/membres}">
@@ -58,11 +56,24 @@
             </span>
             <span class="app-label">Rapports</span>
         </a>
+
+        <a class="app-tile" th:href="@{/assistance}">
+            <span class="app-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false">
+                    <path d="M24 41S7 31.5 7 18a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 13.5-17 23-17 23Z"></path>
+                    <path d="M15 24h18M24 15v18"></path>
+                </svg>
+            </span>
+            <span class="app-label">Assistance</span>
+        </a>
     </nav>
 
     <footer class="page-footer">
         <a class="btn btn-secondary" th:href="@{/}">Retour au tableau de bord</a>
     </footer>
 </main>
+</div>
+</div>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
 </body>
 </html>

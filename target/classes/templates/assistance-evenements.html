@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Événements d’assistance | Sport-Club</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="app-page">
+<div class="app-layout">
+    <aside th:replace="~{fragments/navigation :: sidebar('assistance')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/navigation :: topbar('Événements d’assistance')}"></header>
+        <main class="page-shell">
+            <p class="page-intro">Paramétrez les événements et clôturez-les lorsque la collecte est terminée.</p>
+            <div class="member-toolbar">
+                <a class="btn btn-secondary" th:href="@{/assistance}">Contributions d’assistance</a>
+                <button class="btn btn-primary" type="button" id="open-event-dialog">Nouvel événement</button>
+            </div>
+            <div class="toast-notification" role="status" aria-live="polite" th:if="${success}">
+                <span th:text="${success}"></span>
+                <button class="toast-close" type="button" aria-label="Fermer la notification">×</button>
+            </div>
+            <div class="table-scroll">
+                <table class="member-table assistance-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Bénéficiaire</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Total collecté (FBu)</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(evenements)}">
+                        <td class="empty-state" colspan="5">Aucun événement ouvert.</td>
+                    </tr>
+                    <tr th:each="ligne : ${evenements}">
+                        <td th:text="${ligne.evenement.beneficiaire}"></td>
+                        <td th:text="${ligne.evenement.type.libelle}"></td>
+                        <td th:text="${#temporals.format(ligne.evenement.dateEvenement, 'dd/MM/yyyy')}"></td>
+                        <td th:text="${#numbers.formatInteger(ligne.totalCollecte, 1, 'POINT')}"></td>
+                        <td>
+                            <form class="inline-form close-event-form"
+                                  th:action="@{/assistance/evenements/{id}/cloturer(id=${ligne.evenement.id})}"
+                                  method="post">
+                                <button class="btn btn-danger" type="submit">Clôturer</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <dialog class="member-dialog" id="event-dialog" th:attr="data-open=${openDialog}">
+                <form class="member-form" th:action="@{/assistance/evenements}"
+                      th:object="${evenementForm}" method="post">
+                    <div class="dialog-header">
+                        <div>
+                            <p class="eyebrow">SPORT-CLUB · ASSISTANCE</p>
+                            <h2>Nouvel événement</h2>
+                        </div>
+                        <button class="dialog-close" type="button" id="close-event-dialog" aria-label="Fermer">×</button>
+                    </div>
+                    <div class="form-field">
+                        <label for="beneficiaireId">Bénéficiaire</label>
+                        <select id="beneficiaireId" th:field="*{beneficiaireId}" required>
+                            <option value="">Sélectionnez un membre</option>
+                            <option th:each="membre : ${membres}" th:value="${membre.id}"
+                                    th:text="|${membre.nom} ${membre.prenom}|"></option>
+                        </select>
+                        <small class="field-error" th:if="${#fields.hasErrors('beneficiaireId')}"
+                               th:errors="*{beneficiaireId}"></small>
+                    </div>
+                    <div class="form-field">
+                        <label for="type">Type d’événement</label>
+                        <select id="type" th:field="*{type}" required>
+                            <option value="">Sélectionnez un type</option>
+                            <option th:each="type : ${typesEvenement}" th:value="${type}"
+                                    th:text="${type.libelle}"></option>
+                        </select>
+                        <small class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></small>
+                    </div>
+                    <div class="form-field">
+                        <label for="dateEvenement">Date de l’événement</label>
+                        <input id="dateEvenement" th:field="*{dateEvenement}" type="date" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('dateEvenement')}"
+                               th:errors="*{dateEvenement}"></small>
+                    </div>
+                    <div class="dialog-actions">
+                        <button class="btn btn-secondary" type="button" id="cancel-event-dialog">Annuler</button>
+                        <button class="btn btn-primary" type="submit" th:disabled="${#lists.isEmpty(membres)}">
+                            Créer l’événement
+                        </button>
+                    </div>
+                </form>
+            </dialog>
+            <dialog class="confirm-dialog" id="close-event-confirm-dialog" aria-labelledby="close-event-confirm-title">
+                <div class="confirm-dialog-content">
+                    <h2 id="close-event-confirm-title">Clôturer l’événement ?</h2>
+                    <p>Les contributions ne pourront plus être enregistrées après la clôture.</p>
+                    <div class="dialog-actions">
+                        <button class="btn btn-secondary" type="button" id="cancel-event-close">Annuler</button>
+                        <button class="btn btn-danger" type="button" id="confirm-event-close">Clôturer</button>
+                    </div>
+                </div>
+            </dialog>
+            <footer class="page-footer">
+                <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
+            </footer>
+        </main>
+    </div>
+</div>
+<script>
+    const eventDialog = document.getElementById("event-dialog");
+    document.getElementById("open-event-dialog").addEventListener("click", () => eventDialog.showModal());
+    document.getElementById("close-event-dialog").addEventListener("click", () => eventDialog.close());
+    document.getElementById("cancel-event-dialog").addEventListener("click", () => eventDialog.close());
+    if (eventDialog.dataset.open === "true") {
+        eventDialog.showModal();
+    }
+
+    const closeDialog = document.getElementById("close-event-confirm-dialog");
+    let pendingCloseForm = null;
+    document.querySelectorAll(".close-event-form").forEach((form) => {
+        form.addEventListener("submit", (event) => {
+            if (form.dataset.confirmed !== "true") {
+                event.preventDefault();
+                pendingCloseForm = form;
+                closeDialog.showModal();
+            } else {
+                delete form.dataset.confirmed;
+            }
+        });
+    });
+    document.getElementById("cancel-event-close").addEventListener("click", () => closeDialog.close());
+    document.getElementById("confirm-event-close").addEventListener("click", () => {
+        if (pendingCloseForm) {
+            const formToSubmit = pendingCloseForm;
+            pendingCloseForm = null;
+            formToSubmit.dataset.confirmed = "true";
+            closeDialog.close();
+            formToSubmit.requestSubmit();
+        }
+    });
+
+    const toast = document.querySelector(".toast-notification");
+    if (toast) {
+        const dismissToast = () => {
+            toast.classList.add("toast-hidden");
+            window.setTimeout(() => toast.remove(), 200);
+        };
+        toast.querySelector(".toast-close").addEventListener("click", dismissToast);
+        window.setTimeout(dismissToast, 5000);
+    }
+</script>
+<script th:replace="~{fragments/navigation :: sidebarScript}"></script>
+</body>
+</html>
