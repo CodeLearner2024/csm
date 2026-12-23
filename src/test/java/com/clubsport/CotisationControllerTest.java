@@ -68,6 +68,16 @@ class CotisationControllerTest {
                 .andExpect(redirectedUrl("/cotisations"))
                 .andExpect(flash().attribute("success", "La cotisation a été enregistrée avec succès."));
 
+        mockMvc.perform(post("/cotisations")
+                        .with(csrf())
+                        .param("datePaiement", LocalDate.now().toString())
+                        .param("membreId", membre.getId().toString())
+                        .param("montant", "3000"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "Ce membre a déjà une cotisation enregistrée à cette date.")));
+        org.assertj.core.api.Assertions.assertThat(cotisationRepository.count()).isEqualTo(2);
+
         String listPage = mockMvc.perform(get("/cotisations"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("25.000")))
@@ -80,6 +90,32 @@ class CotisationControllerTest {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(">30.000</span>")));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void rejectsEditingCotisationToDuplicateMemberAndDate() throws Exception {
+        Membre membre = membreRepository.saveAndFlush(
+                new Membre("Dupont", "Aline", "12345678", "aline@example.com"));
+        LocalDate date = LocalDate.now();
+        Cotisation first = cotisationRepository.saveAndFlush(
+                new Cotisation(date, membre, new java.math.BigDecimal("1000")));
+        Cotisation second = cotisationRepository.saveAndFlush(
+                new Cotisation(date.minusDays(1), membre, new java.math.BigDecimal("2000")));
+
+        mockMvc.perform(post("/cotisations/{id}", second.getId())
+                        .with(csrf())
+                        .param("datePaiement", date.toString())
+                        .param("membreId", membre.getId().toString())
+                        .param("montant", "2000"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "Ce membre a déjà une cotisation enregistrée à cette date.")));
+
+        org.assertj.core.api.Assertions.assertThat(cotisationRepository.findById(first.getId()).orElseThrow()
+                .getDatePaiement()).isEqualTo(date);
+        org.assertj.core.api.Assertions.assertThat(cotisationRepository.findById(second.getId()).orElseThrow()
+                .getDatePaiement()).isEqualTo(date.minusDays(1));
     }
 
     @Test

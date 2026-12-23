@@ -41,6 +41,9 @@ class AssistanceControllerTest {
     private MembreRepository membreRepository;
 
     @Autowired
+    private CotisationRepository cotisationRepository;
+
+    @Autowired
     private AssistanceService assistanceService;
 
     @Test
@@ -81,6 +84,8 @@ class AssistanceControllerTest {
                 new Membre("Martin", "Paul", "12345678", "paul@example.com"));
         Evenement evenement = evenementRepository.saveAndFlush(
                 new Evenement("Aline Dupont", TypeEvenement.NAISSANCE, LocalDate.now()));
+        cotisationRepository.saveAndFlush(new Cotisation(
+                LocalDate.now(), contributeur, new BigDecimal("5000")));
 
         mockMvc.perform(get("/assistance"))
                 .andExpect(status().isOk())
@@ -100,6 +105,19 @@ class AssistanceControllerTest {
 
         org.assertj.core.api.Assertions.assertThat(assistanceService.totalCollecte(evenement.getId()))
                 .isEqualTo(new BigDecimal("15000"));
+
+        Evenement autreEvenement = evenementRepository.saveAndFlush(
+                new Evenement("Paul Martin", TypeEvenement.MALADIE, LocalDate.now()));
+        mockMvc.perform(post("/assistance")
+                        .with(csrf())
+                        .param("evenementId", autreEvenement.getId().toString())
+                        .param("contributeurId", contributeur.getId().toString())
+                        .param("montant", "7000")
+                        .param("dateContribution", LocalDate.now().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "Ce membre a déjà une contribution d’assistance enregistrée à cette date.")));
+        org.assertj.core.api.Assertions.assertThat(contributionRepository.count()).isEqualTo(1);
     }
 
     @Test

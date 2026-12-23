@@ -88,6 +88,9 @@ public class CotisationService {
     }
 
     public Cotisation create(CotisationForm form) {
+        if (cotisationRepository.existsByMembre_IdAndDatePaiement(form.getMembreId(), form.getDatePaiement())) {
+            throw new CotisationDejaEnregistreeException();
+        }
         Membre membre = membreRepository.findById(form.getMembreId())
                 .orElseThrow(() -> new IllegalArgumentException("Le membre sélectionné n’existe plus."));
         return cotisationRepository.save(
@@ -97,6 +100,10 @@ public class CotisationService {
     public Cotisation update(long id, CotisationForm form) {
         Cotisation cotisation = cotisationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (cotisationRepository.existsByMembre_IdAndDatePaiementAndIdNot(
+                form.getMembreId(), form.getDatePaiement(), id)) {
+            throw new CotisationDejaEnregistreeException();
+        }
         Membre membre = membreRepository.findById(form.getMembreId())
                 .orElseThrow(() -> new IllegalArgumentException("Le membre sélectionné n’existe plus."));
         cotisation.update(form.getDatePaiement(), membre, form.getMontant());

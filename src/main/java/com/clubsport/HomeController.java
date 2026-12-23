@@ -333,7 +333,13 @@ public class HomeController {
             return "cotisations";
         }
 
-        cotisationService.create(form);
+        try {
+            cotisationService.create(form);
+        } catch (CotisationDejaEnregistreeException exception) {
+            bindingResult.rejectValue("membreId", "duplicate", exception.getMessage());
+            populateContributionPage(form, model, "", true);
+            return "cotisations";
+        }
         redirectAttributes.addFlashAttribute("success", "La cotisation a été enregistrée avec succès.");
         return "redirect:/cotisations";
     }
@@ -357,7 +363,14 @@ public class HomeController {
             return "cotisations";
         }
 
-        cotisationService.update(id, form);
+        try {
+            cotisationService.update(id, form);
+        } catch (CotisationDejaEnregistreeException exception) {
+            bindingResult.rejectValue("membreId", "duplicate", exception.getMessage());
+            model.addAttribute("editing", true);
+            populateContributionPage(form, model, "", true);
+            return "cotisations";
+        }
         redirectAttributes.addFlashAttribute("success", "La cotisation a été modifiée avec succès.");
         return "redirect:/cotisations";
     }

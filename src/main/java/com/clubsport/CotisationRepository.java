@@ -25,6 +25,10 @@ public interface CotisationRepository extends JpaRepository<Cotisation, Long> {
 
     boolean existsByMembre_Id(Long membreId);
 
+    boolean existsByMembre_IdAndDatePaiement(Long membreId, LocalDate datePaiement);
+
+    boolean existsByMembre_IdAndDatePaiementAndIdNot(Long membreId, LocalDate datePaiement, Long id);
+
     @Query("select sum(c.montant) from Cotisation c")
     BigDecimal sumMontants();
 

@@ -51,6 +51,8 @@ public class AssistanceController {
                 bindingResult.rejectValue("evenementId", "closed", exception.getMessage());
             } catch (BeneficiaireContributeurException exception) {
                 bindingResult.rejectValue("contributeurId", "beneficiary", exception.getMessage());
+            } catch (AssistanceContributionDejaEnregistreeException exception) {
+                bindingResult.rejectValue("contributeurId", "duplicate", exception.getMessage());
             }
         }
 

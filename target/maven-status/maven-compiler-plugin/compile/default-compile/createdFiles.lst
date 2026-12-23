@@ -27,8 +27,10 @@ com\clubsport\BeneficiaireContributeurException.class
 com\clubsport\CotisationService.class
 com\clubsport\ParametreCotisation.class
 com\clubsport\EvenementClotureException.class
+com\clubsport\CotisationDejaEnregistreeException.class
 com\clubsport\RapportAssistancePaiement.class
 com\clubsport\SecurityConfig.class
+com\clubsport\AssistanceContributionDejaEnregistreeException.class
 com\clubsport\RapportService$LigneMensuelleEnCours.class
 com\clubsport\HomeController.class
 com\clubsport\DashboardStats.class

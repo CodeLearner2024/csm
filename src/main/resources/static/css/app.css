@@ -1363,11 +1363,28 @@ input:focus-visible {
         flex-direction: column;
     }
 
+    .member-toolbar {
+        gap: 10px;
+    }
+
     .member-search,
     .member-toolbar > .btn,
     .member-search .btn {
         width: 100%;
         max-width: none;
+    }
+
+    .member-search {
+        flex: 0 0 auto;
+        gap: 10px;
+    }
+
+    .member-search input {
+        flex: 0 0 auto;
+        width: 100%;
+        height: 44px;
+        min-height: 44px;
+        font-size: 16px;
     }
 
     .member-dialog {

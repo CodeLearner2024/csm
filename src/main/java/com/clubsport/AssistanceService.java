@@ -90,6 +90,10 @@ public class AssistanceService {
         if (evenement.getStatut() == EvenementStatut.CLOTURE) {
             throw new EvenementClotureException();
         }
+        if (contributionRepository.existsByContributeur_IdAndDateContribution(
+                form.getContributeurId(), form.getDateContribution())) {
+            throw new AssistanceContributionDejaEnregistreeException();
+        }
         Membre contributeur = membreRepository.findById(form.getContributeurId())
                 .orElseThrow(() -> new IllegalArgumentException("Le contributeur sélectionné n’existe plus."));
         if (evenement.getBeneficiaireMembre() != null

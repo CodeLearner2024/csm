@@ -1,5 +1,6 @@
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\ApplicationModelAttributes.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\AssistanceContribution.java
+C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\AssistanceContributionDejaEnregistreeException.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\AssistanceContributionForm.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\AssistanceContributionRepository.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\AssistanceController.java
@@ -7,6 +8,7 @@ C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\AssistanceService.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\BeneficiaireContributeurException.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\ClubSportApplication.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\Cotisation.java
+C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\CotisationDejaEnregistreeException.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\CotisationForm.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\CotisationMonthlyTotal.java
 C:\Users\Asyst\Pictures\csm\src\main\java\com\clubsport\CotisationRepository.java
