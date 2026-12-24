@@ -1,5 +1,12 @@
 package com.clubsport;
 
+import com.clubsport.assistance.*;
+import com.clubsport.cotisations.*;
+import com.clubsport.membres.Membre;
+import com.clubsport.membres.MembreRepository;
+import com.clubsport.parametres.*;
+import com.clubsport.rapports.*;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

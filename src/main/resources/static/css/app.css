@@ -953,7 +953,7 @@ a.report-choice:focus-visible {
 
 .member-table th,
 .member-table td {
-    padding: 14px 18px;
+    padding: 8px 18px;
     border-bottom: 1px solid #e8e9ec;
     font-size: 14px;
 }

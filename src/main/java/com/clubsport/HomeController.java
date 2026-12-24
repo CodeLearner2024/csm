@@ -1,5 +1,24 @@
 package com.clubsport;
 
+import com.clubsport.assistance.AssistanceService;
+import com.clubsport.cotisations.Cotisation;
+import com.clubsport.cotisations.CotisationDejaEnregistreeException;
+import com.clubsport.cotisations.CotisationForm;
+import com.clubsport.cotisations.CotisationService;
+import com.clubsport.membres.Membre;
+import com.clubsport.membres.MembreForm;
+import com.clubsport.membres.MembreService;
+import com.clubsport.parametres.ParametresForm;
+import com.clubsport.parametres.ParametreCotisationService;
+import com.clubsport.rapports.RapportDateForm;
+import com.clubsport.rapports.RapportExcelService;
+import com.clubsport.rapports.RapportMensuelForm;
+import com.clubsport.rapports.RapportJournalier;
+import com.clubsport.rapports.RapportMensuel;
+import com.clubsport.rapports.RapportPdfService;
+import com.clubsport.rapports.RapportService;
+import com.clubsport.tracabilite.ContexteJournal;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
