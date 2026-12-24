@@ -39,6 +39,7 @@ class ParametresControllerTest {
 
         mockMvc.perform(post("/parametres")
                         .with(csrf())
+                        .param("nomClub", "Club Sportif Aigle")
                         .param("dateDebutCycle", "2026-01-01")
                         .param("montant", "25000"))
                 .andExpect(status().is3xxRedirection())
@@ -47,6 +48,7 @@ class ParametresControllerTest {
 
         mockMvc.perform(post("/parametres")
                         .with(csrf())
+                        .param("nomClub", "Club Sportif Aigle")
                         .param("dateDebutCycle", "2026-07-01")
                         .param("montant", "30000"))
                 .andExpect(status().is3xxRedirection());
@@ -54,11 +56,13 @@ class ParametresControllerTest {
         mockMvc.perform(get("/parametres"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Un paramètre de cotisation est déjà enregistré.")))
+                .andExpect(content().string(containsString("value=\"Club Sportif Aigle\"")))
                 .andExpect(content().string(containsString("value=\"2026-07-01\"")))
                 .andExpect(content().string(containsString("value=\"30000")));
 
         org.assertj.core.api.Assertions.assertThat(repository.count()).isEqualTo(1);
         ParametreCotisation saved = repository.findAll().get(0);
+        org.assertj.core.api.Assertions.assertThat(saved.getNomClub()).isEqualTo("Club Sportif Aigle");
         org.assertj.core.api.Assertions.assertThat(saved.getDateDebutCycle().toString()).isEqualTo("2026-07-01");
         org.assertj.core.api.Assertions.assertThat(saved.getMontant()).isEqualByComparingTo("30000");
     }
@@ -68,10 +72,12 @@ class ParametresControllerTest {
     void rejectsMissingDateAndNonPositiveAmount() throws Exception {
         mockMvc.perform(post("/parametres")
                         .with(csrf())
+                        .param("nomClub", "")
                         .param("dateDebutCycle", "")
                         .param("montant", "0"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("La date de début du cycle est obligatoire.")))
+                .andExpect(content().string(containsString("Le nom du club est obligatoire.")))
                 .andExpect(content().string(containsString("Le montant doit être supérieur à 0.")));
 
         org.assertj.core.api.Assertions.assertThat(repository.count()).isZero();

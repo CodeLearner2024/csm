@@ -110,6 +110,19 @@ public class AssistanceController {
         return "redirect:/assistance/evenements";
     }
 
+    @PostMapping("/assistance/evenements/{evenementId}/contributions/{contributionId}/supprimer")
+    public String deleteContribution(
+            @PathVariable long evenementId,
+            @PathVariable long contributionId,
+            RedirectAttributes redirectAttributes,
+            Authentication authentication,
+            HttpServletRequest request) {
+        assistanceService.supprimerContribution(
+                evenementId, contributionId, ContexteJournal.depuis(request, authentication.getName()));
+        redirectAttributes.addFlashAttribute("success", "La contribution d’assistance a été supprimée.");
+        return "redirect:/assistance/evenements/" + evenementId + "/contributions";
+    }
+
     @GetMapping("/assistance/clotures")
     public String closedEvents(Model model) {
         model.addAttribute("evenements", assistanceService.findEvenements(EvenementStatut.CLOTURE));
@@ -122,10 +135,26 @@ public class AssistanceController {
         if (evenement.getStatut() != EvenementStatut.CLOTURE) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        populateEventDetails(evenement, model, "/assistance/clotures");
+        return "assistance-details";
+    }
+
+    @GetMapping("/assistance/evenements/{id}/contributions")
+    public String eventContributionDetails(@PathVariable long id, Model model) {
+        Evenement evenement = assistanceService.findEvenement(id);
+        String returnUrl = evenement.getStatut() == EvenementStatut.OUVERT
+                ? "/assistance/evenements"
+                : "/assistance/clotures";
+        populateEventDetails(evenement, model, returnUrl);
+        return "assistance-details";
+    }
+
+    private void populateEventDetails(Evenement evenement, Model model, String returnUrl) {
+        long id = evenement.getId();
         model.addAttribute("evenement", evenement);
         model.addAttribute("contributions", assistanceService.findContributions(id));
         model.addAttribute("totalCollecte", assistanceService.totalCollecte(id));
-        return "assistance-details";
+        model.addAttribute("returnUrl", returnUrl);
     }
 
     private void populateContributionPage(

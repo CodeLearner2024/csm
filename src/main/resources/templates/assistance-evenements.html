@@ -42,11 +42,17 @@
                         <td th:text="${#temporals.format(ligne.evenement.dateEvenement, 'dd/MM/yyyy')}"></td>
                         <td th:text="${#numbers.formatInteger(ligne.totalCollecte, 1, 'POINT')}"></td>
                         <td>
+                            <div class="member-actions">
+                            <a class="btn btn-secondary"
+                               th:href="@{/assistance/evenements/{id}/contributions(id=${ligne.evenement.id})}">
+                                Contributions
+                            </a>
                             <form class="inline-form close-event-form"
                                   th:action="@{/assistance/evenements/{id}/cloturer(id=${ligne.evenement.id})}"
                                   method="post">
                                 <button class="btn btn-danger" type="submit">Clôturer</button>
                             </form>
+                            </div>
                         </td>
                     </tr>
                     </tbody>
@@ -106,7 +112,7 @@
                 </div>
             </dialog>
             <footer class="page-footer">
-                <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
+                <a class="btn btn-secondary" th:href="@{/}">Retour au tableau de bord</a>
             </footer>
         </main>
     </div>

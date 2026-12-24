@@ -26,9 +26,10 @@ public class ParametreCotisationService {
         ParametreCotisation parameter = repository.findById(SINGLETON_ID)
                 .orElseGet(() -> new ParametreCotisation(
                         SINGLETON_ID,
+                        form.getNomClub(),
                         form.getDateDebutCycle(),
                         form.getMontant()));
-        parameter.update(form.getDateDebutCycle(), form.getMontant());
+        parameter.update(form.getNomClub(), form.getDateDebutCycle(), form.getMontant());
         return repository.save(parameter);
     }
 }

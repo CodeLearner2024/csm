@@ -19,6 +19,7 @@ import static org.hamcrest.Matchers.endsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -172,13 +173,10 @@ class HomeControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    void authenticatedMenuPageReturnsOkWithModuleLinks() throws Exception {
+    void authenticatedMenuUrlRedirectsToDashboard() throws Exception {
         mockMvc.perform(get("/menu"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("href=\"/membres\"")))
-                .andExpect(content().string(containsString("href=\"/cotisations\"")))
-                .andExpect(content().string(containsString("href=\"/parametres\"")))
-                .andExpect(content().string(containsString("href=\"/rapports\"")));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
     }
 
     @Test

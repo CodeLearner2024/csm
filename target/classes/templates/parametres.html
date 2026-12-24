@@ -12,7 +12,7 @@
     <div class="app-main">
         <header th:replace="~{fragments/navigation :: topbar('Paramètres')}"></header>
 <main class="page-shell">
-    <p class="page-intro">Définissez la date de début du cycle et le montant de la cotisation.</p>
+    <p class="page-intro">Définissez le nom du club, la date de début du cycle et le montant de la cotisation.</p>
 
     <div class="settings-card">
         <p class="settings-status" th:if="${hasSavedSettings}">
@@ -24,6 +24,14 @@
 
         <form class="settings-form" th:action="@{/parametres}" th:object="${parametresForm}"
               method="post" autocomplete="off">
+            <div class="form-field">
+                <label for="nomClub">Nom du club</label>
+                <input id="nomClub" name="nomClub" th:value="${parametresForm.nomClub}"
+                       type="text" maxlength="120" autocomplete="organization" required>
+                <small class="field-error" th:if="${#fields.hasErrors('nomClub')}"
+                       th:errors="*{nomClub}"></small>
+            </div>
+
             <div class="form-field">
                 <label for="dateDebutCycle">Date de début du cycle</label>
                 <input id="dateDebutCycle" name="dateDebutCycle"
@@ -52,7 +60,7 @@
     </div>
 
     <footer class="page-footer">
-        <a class="btn btn-secondary" th:href="@{/menu}">Retour au menu</a>
+        <a class="btn btn-secondary" th:href="@{/}">Retour au tableau de bord</a>
     </footer>
 </main>
 <div class="toast-notification" role="status" aria-live="polite" th:if="${success}">

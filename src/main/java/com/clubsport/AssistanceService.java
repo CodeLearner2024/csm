@@ -123,4 +123,17 @@ public class AssistanceService {
                 contexte, contributeur.getNom() + " " + contributeur.getPrenom(),
                 null, contribution.getMontant());
     }
+
+    public void supprimerContribution(long evenementId, long contributionId, ContexteJournal contexte) {
+        Evenement evenement = findEvenement(evenementId);
+        AssistanceContribution contribution = contributionRepository.findById(contributionId)
+                .filter(row -> row.getEvenement().getId().equals(evenement.getId()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        journalActionService.enregistrer(
+                EntiteJournal.ASSISTANCE, contribution.getId(), ActionJournal.SUPPRESSION,
+                contexte,
+                contribution.getContributeur().getNom() + " " + contribution.getContributeur().getPrenom(),
+                contribution.getMontant(), null);
+        contributionRepository.delete(contribution);
+    }
 }

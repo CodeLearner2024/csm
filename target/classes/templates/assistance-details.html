@@ -24,6 +24,10 @@
                     <span class="stat-currency">FBu</span>
                 </p>
             </section>
+            <div class="toast-notification" role="status" aria-live="polite" th:if="${success}">
+                <span th:text="${success}"></span>
+                <button class="toast-close" type="button" aria-label="Fermer la notification">×</button>
+            </div>
             <div class="table-scroll">
                 <table class="member-table">
                     <thead>
@@ -31,26 +35,90 @@
                         <th scope="col">Date de contribution</th>
                         <th scope="col">Contributeur</th>
                         <th scope="col">Montant (FBu)</th>
+                        <th scope="col">Action</th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr th:if="${#lists.isEmpty(contributions)}">
-                        <td class="empty-state" colspan="3">Aucune contribution enregistrée.</td>
+                        <td class="empty-state" colspan="4">Aucune contribution enregistrée.</td>
                     </tr>
                     <tr th:each="contribution : ${contributions}">
                         <td th:text="${#temporals.format(contribution.dateContribution, 'dd/MM/yyyy')}"></td>
                         <td th:text="|${contribution.contributeur.nom} ${contribution.contributeur.prenom}|"></td>
                         <td th:text="${#numbers.formatInteger(contribution.montant, 1, 'POINT')}"></td>
+                        <td>
+                            <form class="inline-form delete-assistance-contribution-form"
+                                  th:action="@{/assistance/evenements/{evenementId}/contributions/{contributionId}/supprimer(evenementId=${evenement.id}, contributionId=${contribution.id})}"
+                                  method="post">
+                                <button class="member-action member-action-delete" type="submit"
+                                        th:attr="aria-label=|Supprimer la contribution de ${contribution.contributeur.prenom} ${contribution.contributeur.nom}|"
+                                        title="Supprimer la contribution">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                        <path d="M3 6h18"></path>
+                                        <path d="M8 6V4h8v2"></path>
+                                        <path d="m19 6-1 14H6L5 6"></path>
+                                        <path d="M10 11v5M14 11v5"></path>
+                                    </svg>
+                                </button>
+                            </form>
+                        </td>
                     </tr>
                     </tbody>
                 </table>
             </div>
+            <dialog class="confirm-dialog" id="delete-assistance-confirm-dialog"
+                    aria-labelledby="delete-assistance-confirm-title">
+                <div class="confirm-dialog-content">
+                    <h2 id="delete-assistance-confirm-title">Confirmer la suppression</h2>
+                    <p>Confirmer la suppression de cette contribution ? Cette action est définitive.</p>
+                    <div class="dialog-actions">
+                        <button class="btn btn-secondary" type="button" id="cancel-assistance-delete">Annuler</button>
+                        <button class="btn btn-danger" type="button" id="confirm-assistance-delete">
+                            Supprimer
+                        </button>
+                    </div>
+                </div>
+            </dialog>
             <footer class="page-footer">
-                <a class="btn btn-secondary" th:href="@{/assistance/clotures}">Retour à l’historique</a>
+                <a class="btn btn-secondary" th:href="${returnUrl}">Retour</a>
             </footer>
         </main>
     </div>
 </div>
+<script th:if="${success}">
+    const toast = document.querySelector(".toast-notification");
+    const dismissToast = () => {
+        toast.classList.add("toast-hidden");
+        window.setTimeout(() => toast.remove(), 200);
+    };
+    toast.querySelector(".toast-close").addEventListener("click", dismissToast);
+    window.setTimeout(dismissToast, 5000);
+</script>
+<script>
+    const deleteDialog = document.getElementById("delete-assistance-confirm-dialog");
+    let pendingDeleteForm = null;
+    document.querySelectorAll(".delete-assistance-contribution-form").forEach((form) => {
+        form.addEventListener("submit", (event) => {
+            if (form.dataset.confirmed !== "true") {
+                event.preventDefault();
+                pendingDeleteForm = form;
+                deleteDialog.showModal();
+            } else {
+                delete form.dataset.confirmed;
+            }
+        });
+    });
+    document.getElementById("cancel-assistance-delete").addEventListener("click", () => deleteDialog.close());
+    document.getElementById("confirm-assistance-delete").addEventListener("click", () => {
+        if (pendingDeleteForm) {
+            const formToSubmit = pendingDeleteForm;
+            pendingDeleteForm = null;
+            formToSubmit.dataset.confirmed = "true";
+            deleteDialog.close();
+            formToSubmit.requestSubmit();
+        }
+    });
+</script>
 <script th:replace="~{fragments/navigation :: sidebarScript}"></script>
 </body>
 </html>

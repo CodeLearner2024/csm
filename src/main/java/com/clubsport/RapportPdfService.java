@@ -32,6 +32,12 @@ public class RapportPdfService {
     private static final DateTimeFormatter GENERATED_AT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm", Locale.FRENCH);
 
+    private final ParametreCotisationService parametreCotisationService;
+
+    public RapportPdfService(ParametreCotisationService parametreCotisationService) {
+        this.parametreCotisationService = parametreCotisationService;
+    }
+
     public byte[] generer(String titre, String periode, RapportMensuel rapport) {
         List<List<String>> rows = rapport.lignes().stream()
                 .map(ligne -> List.of(
@@ -41,7 +47,7 @@ public class RapportPdfService {
         rows.add(List.of(
                 "Totaux", "", formatMontant(rapport.totalCotisations()),
                 formatMontant(rapport.totalAssistances()), formatMontant(rapport.totalGeneral())));
-        return genererDocument(titre, periode,
+        return genererDocument(titre, periode, nomClub(),
                 List.of("Nom", "Prénom", "Cotisations", "Assistances", "Total"), rows);
     }
 
@@ -54,12 +60,12 @@ public class RapportPdfService {
         rows.add(List.of("Total des cotisations", "", "", "", formatMontant(rapport.totalCotisations())));
         rows.add(List.of("Total des assistances", "", "", "", formatMontant(rapport.totalAssistances())));
         rows.add(List.of("Total général", "", "", "", formatMontant(rapport.totalGeneral())));
-        return genererDocument(titre, periode,
+        return genererDocument(titre, periode, nomClub(),
                 List.of("Nom", "Prénom", "Type", "Événement", "Montant"), rows);
     }
 
     private byte[] genererDocument(
-            String titre, String periode, List<String> headers, List<List<String>> rows) {
+            String titre, String periode, String nomClub, List<String> headers, List<List<String>> rows) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         Document document = new Document();
         try {
@@ -81,7 +87,7 @@ public class RapportPdfService {
             monogram.setFixedHeight(46);
             monogram.setBorder(Rectangle.NO_BORDER);
             brand.addCell(monogram);
-            PdfPCell brandName = new PdfPCell(new Phrase("SPORT-CLUB", brandFont));
+            PdfPCell brandName = new PdfPCell(new Phrase(nomClub, brandFont));
             brandName.setVerticalAlignment(Element.ALIGN_MIDDLE);
             brandName.setPaddingLeft(12);
             brandName.setBorder(Rectangle.NO_BORDER);
@@ -120,6 +126,13 @@ public class RapportPdfService {
         } catch (DocumentException exception) {
             throw new IllegalStateException("Impossible de générer le rapport PDF.", exception);
         }
+    }
+
+    private String nomClub() {
+        return parametreCotisationService.findCurrent()
+                .map(ParametreCotisation::getNomClub)
+                .filter(nom -> nom != null && !nom.isBlank())
+                .orElse("SPORT-CLUB");
     }
 
     private void addCell(PdfPTable table, String text, Font font, Color background, int alignment) {

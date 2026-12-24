@@ -82,7 +82,7 @@ public class HomeController {
 
     @GetMapping("/menu")
     public String menu() {
-        return "menu";
+        return "redirect:/";
     }
 
     @GetMapping("/rapports")
@@ -406,6 +406,7 @@ public class HomeController {
     public String settings(@ModelAttribute("parametresForm") ParametresForm form, Model model) {
         var savedSettings = parametreCotisationService.findCurrent();
         savedSettings.ifPresent(parameter -> {
+            form.setNomClub(parameter.getNomClub());
             form.setDateDebutCycle(parameter.getDateDebutCycle());
             form.setMontant(parameter.getMontant());
         });
