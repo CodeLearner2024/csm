@@ -36,6 +36,7 @@
                         </tbody>
                     </table>
                 </div>
+                <nav th:replace="~{fragments/pagination :: controls(${cotisationsPage}, @{/mon-espace(contributionsPage=${contributionsPageNumber},evenementsPage=${evenementsPageNumber})}, 'cotisationsPage')}"></nav>
             </section>
 
             <section class="member-space-card">
@@ -56,6 +57,7 @@
                         </tbody>
                     </table>
                 </div>
+                <nav th:replace="~{fragments/pagination :: controls(${mesContributionsPage}, @{/mon-espace(cotisationsPage=${cotisationsPageNumber},evenementsPage=${evenementsPageNumber})}, 'contributionsPage')}"></nav>
                 <h3>Événements dont je suis bénéficiaire</h3>
                 <div class="table-scroll">
                     <table class="member-table">
@@ -72,6 +74,7 @@
                         </tbody>
                     </table>
                 </div>
+                <nav th:replace="~{fragments/pagination :: controls(${evenementsBeneficiairePage}, @{/mon-espace(cotisationsPage=${cotisationsPageNumber},contributionsPage=${contributionsPageNumber})}, 'evenementsPage')}"></nav>
             </section>
 
             <section class="member-space-card">

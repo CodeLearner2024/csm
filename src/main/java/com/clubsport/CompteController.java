@@ -15,9 +15,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
-import java.math.BigDecimal;
 
 @Controller
 public class CompteController {
@@ -38,9 +37,14 @@ public class CompteController {
     }
 
     @GetMapping("/mon-espace")
-    public String espaceMembre(Authentication authentication, Model model) {
+    public String espaceMembre(
+            Authentication authentication,
+            @RequestParam(defaultValue = "0") int cotisationsPage,
+            @RequestParam(defaultValue = "0") int contributionsPage,
+            @RequestParam(defaultValue = "0") int evenementsPage,
+            Model model) {
         Utilisateur utilisateur = utilisateurService.findByEmail(authentication.getName());
-        populateMemberPage(utilisateur, model);
+        populateMemberPage(utilisateur, model, cotisationsPage, contributionsPage, evenementsPage);
         return "mon-espace";
     }
 
@@ -65,7 +69,7 @@ public class CompteController {
             bindingResult.rejectValue("email", "duplicate", "Cette adresse e-mail est déjà utilisée.");
         }
         if (bindingResult.hasErrors()) {
-            populateMemberPage(utilisateur, model);
+            populateMemberPage(utilisateur, model, 0, 0, 0);
             return "mon-espace";
         }
 
@@ -124,7 +128,15 @@ public class CompteController {
         return "redirect:/membres";
     }
 
-    private void populateMemberPage(Utilisateur utilisateur, Model model) {
+    private void populateMemberPage(
+            Utilisateur utilisateur, Model model, int cotisationsPageNumber,
+            int contributionsPageNumber, int evenementsPageNumber) {
+        cotisationsPageNumber = Math.max(0, cotisationsPageNumber);
+        contributionsPageNumber = Math.max(0, contributionsPageNumber);
+        evenementsPageNumber = Math.max(0, evenementsPageNumber);
+        model.addAttribute("cotisationsPageNumber", cotisationsPageNumber);
+        model.addAttribute("contributionsPageNumber", contributionsPageNumber);
+        model.addAttribute("evenementsPageNumber", evenementsPageNumber);
         Membre membre = utilisateur.getMembre();
         if (!model.containsAttribute("profilForm")) {
             ProfilMembreForm profil = new ProfilMembreForm();
@@ -134,13 +146,19 @@ public class CompteController {
             profil.setEmail(membre.getEmail());
             model.addAttribute("profilForm", profil);
         }
-        var cotisations = cotisationRepository.findByMembre_IdOrderByDatePaiementDescIdDesc(membre.getId());
-        model.addAttribute("cotisations", cotisations);
-        model.addAttribute("totalCotisations", cotisations.stream()
-                .map(Cotisation::getMontant)
-                .reduce(BigDecimal.ZERO, BigDecimal::add));
-        model.addAttribute("mesContributions", assistanceService.contributionsByMember(membre.getId()));
-        model.addAttribute("evenementsBeneficiaire", assistanceService.evenementsBeneficiaire(membre.getId()));
+        var cotisationsPage = cotisationRepository.findByMembre_IdOrderByDatePaiementDescIdDesc(
+                membre.getId(), PaginationSupport.request(cotisationsPageNumber));
+        model.addAttribute("cotisationsPage", cotisationsPage);
+        model.addAttribute("cotisations", cotisationsPage.getContent());
+        model.addAttribute("totalCotisations", cotisationRepository.sumByMembreId(membre.getId()));
+        var mesContributionsPage = assistanceService.contributionsByMember(
+                membre.getId(), PaginationSupport.request(contributionsPageNumber));
+        model.addAttribute("mesContributionsPage", mesContributionsPage);
+        model.addAttribute("mesContributions", mesContributionsPage.getContent());
+        var evenementsBeneficiairePage = assistanceService.evenementsBeneficiaire(
+                membre.getId(), PaginationSupport.request(evenementsPageNumber));
+        model.addAttribute("evenementsBeneficiairePage", evenementsBeneficiairePage);
+        model.addAttribute("evenementsBeneficiaire", evenementsBeneficiairePage.getContent());
     }
 
     private void updateAuthentication(

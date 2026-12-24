@@ -58,6 +58,7 @@
                     </tbody>
                 </table>
             </div>
+            <nav th:replace="~{fragments/pagination :: controls(${evenementsPage}, @{/assistance/evenements}, 'page')}"></nav>
             <dialog class="member-dialog" id="event-dialog" th:attr="data-open=${openDialog}">
                 <form class="member-form" th:action="@{/assistance/evenements}"
                       th:object="${evenementForm}" method="post">

@@ -48,7 +48,7 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="ligne : ${rapport.lignes}">
+                <tr th:each="ligne : ${rapportPage.content}">
                     <td th:text="${ligne.nom}"></td>
                     <td th:text="${ligne.prenom}"></td>
                     <td th:text="${ligne.type}"></td>
@@ -70,6 +70,7 @@
                 </tbody>
             </table>
         </div>
+        <nav th:replace="~{fragments/pagination :: controls(${rapportPage}, @{/rapports/date(date=${rapportDateForm.date})}, 'page')}"></nav>
     </section>
 
     <footer class="page-footer report-footer">

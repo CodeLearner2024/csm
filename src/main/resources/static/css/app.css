@@ -1579,7 +1579,8 @@ input:focus-visible {
     overflow-wrap: anywhere;
 }
 
-.audit-pagination {
+.audit-pagination,
+.list-pagination {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1596,7 +1597,8 @@ input:focus-visible {
         width: 100%;
     }
 
-    .audit-pagination {
+    .audit-pagination,
+    .list-pagination {
         flex-wrap: wrap;
     }
 }

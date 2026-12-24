@@ -81,7 +81,7 @@ class TracabiliteControllerTest {
     void superAdminCanFilterAndPageThroughAuditEntries() throws Exception {
         ContexteJournal context = new ContexteJournal("audituser@example.com", "127.0.0.1", "test-agent");
         LocalDate auditDate = LocalDate.now(ZoneId.of("Africa/Bujumbura"));
-        for (int index = 0; index < 26; index++) {
+        for (int index = 0; index < 11; index++) {
             journalActionRepository.saveAndFlush(new JournalAction(
                     EntiteJournal.COTISATION,
                     (long) index + 1,

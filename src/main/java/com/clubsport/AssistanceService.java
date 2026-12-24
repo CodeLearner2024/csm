@@ -1,6 +1,8 @@
 package com.clubsport;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -47,6 +49,21 @@ public class AssistanceService {
     }
 
     @Transactional(readOnly = true)
+    public Page<EvenementTotal> findEvenements(EvenementStatut statut, Pageable pageable) {
+        Page<Evenement> evenements = evenementRepository
+                .findByStatutOrderByDateEvenementDescIdDesc(statut, pageable);
+        if (evenements.isEmpty()) {
+            return evenements.map(evenement -> new EvenementTotal(evenement, BigDecimal.ZERO));
+        }
+
+        List<Long> ids = evenements.stream().map(Evenement::getId).toList();
+        Map<Long, BigDecimal> totals = contributionRepository.findTotalsByEventIds(ids).stream()
+                .collect(Collectors.toMap(EvenementTotalParId::evenementId, EvenementTotalParId::totalCollecte));
+        return evenements.map(evenement -> new EvenementTotal(
+                evenement, totals.getOrDefault(evenement.getId(), BigDecimal.ZERO)));
+    }
+
+    @Transactional(readOnly = true)
     public Evenement findEvenement(long id) {
         return evenementRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -56,6 +73,12 @@ public class AssistanceService {
     public List<AssistanceContribution> findContributions(long evenementId) {
         findEvenement(evenementId);
         return contributionRepository.findByEvenement_IdOrderByDateContributionDescIdDesc(evenementId);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<AssistanceContribution> findContributions(long evenementId, Pageable pageable) {
+        findEvenement(evenementId);
+        return contributionRepository.findByEvenement_IdOrderByDateContributionDescIdDesc(evenementId, pageable);
     }
 
     @Transactional(readOnly = true)
@@ -80,11 +103,24 @@ public class AssistanceService {
     }
 
     @Transactional(readOnly = true)
+    public Page<AssistanceContribution> contributionsByMember(long membreId, Pageable pageable) {
+        return contributionRepository.findByContributeur_IdOrderByDateContributionDescIdDesc(membreId, pageable);
+    }
+
+    @Transactional(readOnly = true)
     public List<EvenementTotal> evenementsBeneficiaire(long membreId) {
         return evenementRepository.findByBeneficiaireMembre_IdOrderByDateEvenementDescIdDesc(membreId).stream()
                 .map(evenement -> new EvenementTotal(
                         evenement, contributionRepository.sumByEvenementId(evenement.getId())))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<EvenementTotal> evenementsBeneficiaire(long membreId, Pageable pageable) {
+        return evenementRepository
+                .findByBeneficiaireMembre_IdOrderByDateEvenementDescIdDesc(membreId, pageable)
+                .map(evenement -> new EvenementTotal(
+                        evenement, contributionRepository.sumByEvenementId(evenement.getId())));
     }
 
     public Evenement createEvenement(EvenementForm form) {

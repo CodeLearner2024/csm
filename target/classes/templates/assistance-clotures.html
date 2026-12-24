@@ -41,6 +41,7 @@
                     </tbody>
                 </table>
             </div>
+            <nav th:replace="~{fragments/pagination :: controls(${evenementsPage}, @{/assistance/clotures}, 'page')}"></nav>
             <footer class="page-footer">
                 <a class="btn btn-secondary" th:href="@{/assistance}">Retour aux contributions</a>
             </footer>

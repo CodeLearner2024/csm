@@ -48,7 +48,7 @@
                         <td th:text="${#numbers.formatInteger(contribution.montant, 1, 'POINT')}"></td>
                         <td>
                             <form class="inline-form delete-assistance-contribution-form"
-                                  th:action="@{/assistance/evenements/{evenementId}/contributions/{contributionId}/supprimer(evenementId=${evenement.id}, contributionId=${contribution.id})}"
+                                  th:action="@{/assistance/evenements/{evenementId}/contributions/{contributionId}/supprimer(evenementId=${evenement.id}, contributionId=${contribution.id}, page=${contributionsPage.number})}"
                                   method="post">
                                 <button class="member-action member-action-delete" type="submit"
                                         th:attr="aria-label=|Supprimer la contribution de ${contribution.contributeur.prenom} ${contribution.contributeur.nom}|"
@@ -66,6 +66,7 @@
                     </tbody>
                 </table>
             </div>
+            <nav th:replace="~{fragments/pagination :: controls(${contributionsPage}, ${paginationUrl}, 'page')}"></nav>
             <dialog class="confirm-dialog" id="delete-assistance-confirm-dialog"
                     aria-labelledby="delete-assistance-confirm-title">
                 <div class="confirm-dialog-content">

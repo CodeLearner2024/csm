@@ -16,7 +16,6 @@ import java.time.ZoneId;
 public class TracabiliteController {
 
     private static final ZoneId BUJUMBURA = ZoneId.of("Africa/Bujumbura");
-    private static final int PAGE_SIZE = 25;
 
     private final JournalActionService journalActionService;
 
@@ -43,7 +42,7 @@ public class TracabiliteController {
                 entite,
                 action,
                 utilisateur,
-                PageRequest.of(Math.max(0, page), PAGE_SIZE, Sort.by(
+                PageRequest.of(Math.max(0, page), PaginationSupport.PAGE_SIZE, Sort.by(
                         Sort.Order.desc("dateOperation"), Sort.Order.desc("id"))));
 
         model.addAttribute("resultPage", resultPage);

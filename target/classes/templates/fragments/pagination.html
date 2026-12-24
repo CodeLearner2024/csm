@@ -1,0 +1,8 @@
+<nav xmlns:th="http://www.thymeleaf.org" class="list-pagination" aria-label="Pagination"
+     th:fragment="controls(pageData, baseUrl, pageParam)" th:if="${pageData.totalPages > 1}">
+    <a class="btn btn-secondary" th:if="${pageData.hasPrevious()}"
+       th:href="|${baseUrl}${#strings.contains(baseUrl, '?') ? '&' : '?'}${pageParam}=${pageData.number - 1}|">Précédent</a>
+    <span th:text="|Page ${pageData.number + 1} sur ${pageData.totalPages}|">Page 1 sur 1</span>
+    <a class="btn btn-secondary" th:if="${pageData.hasNext()}"
+       th:href="|${baseUrl}${#strings.contains(baseUrl, '?') ? '&' : '?'}${pageParam}=${pageData.number + 1}|">Suivant</a>
+</nav>

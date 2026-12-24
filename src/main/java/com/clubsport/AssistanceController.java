@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -71,11 +72,12 @@ public class AssistanceController {
     }
 
     @GetMapping("/assistance/evenements")
-    public String events(Model model) {
+    public String events(@RequestParam(defaultValue = "0") int page,
+                         Model model) {
         if (!model.containsAttribute("evenementForm")) {
             model.addAttribute("evenementForm", new EvenementForm());
         }
-        populateEventPage(model);
+        populateEventPage(model, page);
         return "assistance-evenements";
     }
 
@@ -94,7 +96,7 @@ public class AssistanceController {
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("openDialog", true);
-            populateEventPage(model);
+            populateEventPage(model, 0);
             return "assistance-evenements";
         }
 
@@ -116,45 +118,63 @@ public class AssistanceController {
             @PathVariable long contributionId,
             RedirectAttributes redirectAttributes,
             Authentication authentication,
-            HttpServletRequest request) {
+            HttpServletRequest request,
+            @RequestParam(defaultValue = "0") int page) {
         assistanceService.supprimerContribution(
                 evenementId, contributionId, ContexteJournal.depuis(request, authentication.getName()));
         redirectAttributes.addFlashAttribute("success", "La contribution d’assistance a été supprimée.");
-        return "redirect:/assistance/evenements/" + evenementId + "/contributions";
+        var pageResult = assistanceService.findContributions(evenementId, PaginationSupport.request(page));
+        if (pageResult.isEmpty() && page > 0 && pageResult.getTotalElements() > 0) {
+            page = (int) pageResult.getTotalPages() - 1;
+        }
+        String redirect = "redirect:/assistance/evenements/" + evenementId + "/contributions";
+        return page > 0 ? redirect + "?page=" + page : redirect;
     }
 
     @GetMapping("/assistance/clotures")
-    public String closedEvents(Model model) {
-        model.addAttribute("evenements", assistanceService.findEvenements(EvenementStatut.CLOTURE));
+    public String closedEvents(
+            @RequestParam(defaultValue = "0") int page, Model model) {
+        populateEvents(model, EvenementStatut.CLOTURE, page);
         return "assistance-clotures";
     }
 
     @GetMapping("/assistance/clotures/{id}")
-    public String closedEventDetails(@PathVariable long id, Model model) {
+    public String closedEventDetails(
+            @PathVariable long id,
+            @RequestParam(defaultValue = "0") int page,
+            Model model) {
         Evenement evenement = assistanceService.findEvenement(id);
         if (evenement.getStatut() != EvenementStatut.CLOTURE) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-        populateEventDetails(evenement, model, "/assistance/clotures");
+        populateEventDetails(evenement, model, "/assistance/clotures", "/assistance/clotures/" + id, page);
         return "assistance-details";
     }
 
     @GetMapping("/assistance/evenements/{id}/contributions")
-    public String eventContributionDetails(@PathVariable long id, Model model) {
+    public String eventContributionDetails(
+            @PathVariable long id,
+            @RequestParam(defaultValue = "0") int page,
+            Model model) {
         Evenement evenement = assistanceService.findEvenement(id);
         String returnUrl = evenement.getStatut() == EvenementStatut.OUVERT
                 ? "/assistance/evenements"
                 : "/assistance/clotures";
-        populateEventDetails(evenement, model, returnUrl);
+        populateEventDetails(
+                evenement, model, returnUrl, "/assistance/evenements/" + id + "/contributions", page);
         return "assistance-details";
     }
 
-    private void populateEventDetails(Evenement evenement, Model model, String returnUrl) {
+    private void populateEventDetails(
+            Evenement evenement, Model model, String returnUrl, String paginationUrl, int page) {
         long id = evenement.getId();
         model.addAttribute("evenement", evenement);
-        model.addAttribute("contributions", assistanceService.findContributions(id));
+        var contributionsPage = assistanceService.findContributions(id, PaginationSupport.request(page));
+        model.addAttribute("contributionsPage", contributionsPage);
+        model.addAttribute("contributions", contributionsPage.getContent());
         model.addAttribute("totalCollecte", assistanceService.totalCollecte(id));
         model.addAttribute("returnUrl", returnUrl);
+        model.addAttribute("paginationUrl", paginationUrl);
     }
 
     private void populateContributionPage(
@@ -166,9 +186,16 @@ public class AssistanceController {
         model.addAttribute("openDialog", openDialog);
     }
 
-    private void populateEventPage(Model model) {
-        model.addAttribute("evenements", assistanceService.findEvenements(EvenementStatut.OUVERT));
+    private void populateEventPage(Model model, int page) {
+        populateEvents(model, EvenementStatut.OUVERT, page);
         model.addAttribute("typesEvenement", Arrays.asList(TypeEvenement.values()));
         model.addAttribute("membres", membreService.findAll());
+    }
+
+    private void populateEvents(Model model, EvenementStatut statut, int page) {
+        var evenementsPage = assistanceService.findEvenements(
+                statut, PaginationSupport.request(page));
+        model.addAttribute("evenementsPage", evenementsPage);
+        model.addAttribute("evenements", evenementsPage.getContent());
     }
 }

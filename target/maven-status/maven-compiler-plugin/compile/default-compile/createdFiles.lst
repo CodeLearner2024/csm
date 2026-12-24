@@ -9,6 +9,7 @@ com\clubsport\EvenementStatut.class
 com\clubsport\RoleUtilisateur.class
 com\clubsport\RapportJournalierLigne.class
 com\clubsport\CotisationMonthlyTotal.class
+com\clubsport\PaginationSupport.class
 com\clubsport\RapportJournalier.class
 com\clubsport\TypeEvenement.class
 com\clubsport\ActionJournal.class

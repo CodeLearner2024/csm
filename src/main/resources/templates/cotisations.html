@@ -19,7 +19,9 @@
                     <label for="contribution-query">Rechercher par nom ou prénom</label>
                     <input id="contribution-query" name="q" type="search" th:value="${q}"
                            placeholder="Nom ou prénom">
-                    <button class="btn btn-secondary" type="submit">Rechercher</button>
+                    <label for="contribution-date">Date du paiement</label>
+                    <input id="contribution-date" name="date" type="date" th:value="${dateFilter}">
+                    <button class="btn btn-secondary" type="submit">Filtrer</button>
                 </form>
                 <button class="btn btn-primary" type="button" id="open-contribution-dialog"
                         th:disabled="${#lists.isEmpty(membres)}">Nouveau</button>
@@ -50,7 +52,7 @@
                     <tbody>
                     <tr th:if="${#lists.isEmpty(cotisations)}">
                         <td class="empty-state" colspan="4"
-                            th:text="${#strings.isEmpty(q)} ? 'Aucune cotisation pour le moment.' : 'Aucune cotisation ne correspond à cette recherche.'">
+                            th:text="${#strings.isEmpty(q) and dateFilter == null} ? 'Aucune cotisation pour le moment.' : 'Aucune cotisation ne correspond à cette recherche.'">
                             Aucune cotisation pour le moment.
                         </td>
                     </tr>
@@ -88,6 +90,7 @@
                     </tbody>
                 </table>
             </div>
+            <nav th:replace="~{fragments/pagination :: controls(${cotisationsPage}, @{/cotisations(q=${q},date=${dateFilter})}, 'page')}"></nav>
 
             <dialog class="member-dialog" id="contribution-dialog" th:attr="data-open=${openDialog}">
                 <form class="member-form"

@@ -199,6 +199,42 @@ class AssistanceControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
+    void eventAndAssistanceContributionListsArePaginatedByTen() throws Exception {
+        Evenement latestEvent = null;
+        for (int index = 0; index < 11; index++) {
+            latestEvent = evenementRepository.saveAndFlush(new Evenement(
+                    "Bénéficiaire " + index, TypeEvenement.MALADIE, LocalDate.now().minusDays(index)));
+        }
+        Evenement evenement = latestEvent;
+        for (int index = 0; index < 11; index++) {
+            Membre contributeur = membreRepository.saveAndFlush(new Membre(
+                    "Contributeur", String.format("%02d", index),
+                    "1234567" + index, "contributor" + index + "@example.com"));
+            contributionRepository.saveAndFlush(new AssistanceContribution(
+                    evenement, contributeur, new BigDecimal("1000"), LocalDate.now().minusDays(index)));
+        }
+
+        mockMvc.perform(get("/assistance/evenements"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Page 1 sur 2")))
+                .andExpect(content().string(containsString("/assistance/evenements?page=1")));
+        mockMvc.perform(get("/assistance/evenements").param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Page 2 sur 2")));
+
+        mockMvc.perform(get("/assistance/evenements/{id}/contributions", evenement.getId()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Page 1 sur 2")))
+                .andExpect(content().string(containsString(
+                        "/assistance/evenements/" + evenement.getId() + "/contributions?page=1")));
+        mockMvc.perform(get("/assistance/evenements/{id}/contributions", evenement.getId())
+                        .param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Page 2 sur 2")));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
     void closingHidesEventFromPaymentsAndKeepsItsHistoryAndTotals() throws Exception {
         Membre contributeur = membreRepository.saveAndFlush(
                 new Membre("Martin", "Paul", "12345678", "paul@example.com"));

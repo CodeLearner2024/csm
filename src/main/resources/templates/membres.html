@@ -91,6 +91,7 @@
             </tbody>
         </table>
     </div>
+    <nav th:replace="~{fragments/pagination :: controls(${membresPage}, @{/membres(q=${q})}, 'page')}"></nav>
 
     <dialog class="member-dialog" id="member-dialog" th:attr="data-open=${openDialog}">
         <form class="member-form" th:action="${membreForm.id == null} ? @{/membres} : @{/membres/{id}(id=${membreForm.id})}"

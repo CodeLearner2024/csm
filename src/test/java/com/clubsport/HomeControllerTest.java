@@ -35,6 +35,9 @@ class HomeControllerTest {
     private MembreRepository membreRepository;
 
     @Autowired
+    private CotisationRepository cotisationRepository;
+
+    @Autowired
     private EvenementRepository evenementRepository;
 
     @Autowired
@@ -165,6 +168,29 @@ class HomeControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
+    @Transactional
+    void memberListShowsTenRowsAndKeepsSearchWhenChangingPages() throws Exception {
+        for (int index = 0; index < 11; index++) {
+            saveMember("Pagination", String.format("%02d", index), "pagination" + index + "@example.com");
+        }
+
+        mockMvc.perform(get("/membres").param("q", "Pagination"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Pagination")))
+                .andExpect(content().string(containsString("09</td>")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("10</td>"))))
+                .andExpect(content().string(containsString("Page 1 sur 2")))
+                .andExpect(content().string(containsString("/membres?q=Pagination&amp;page=1")));
+
+        mockMvc.perform(get("/membres").param("q", "Pagination").param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("10</td>")))
+                .andExpect(content().string(containsString("Page 2 sur 2")))
+                .andExpect(content().string(containsString("/membres?q=Pagination&amp;page=0")));
+    }
+
+    @Test
     void anonymousMenuPageRedirectsToLogin() throws Exception {
         mockMvc.perform(get("/menu"))
                 .andExpect(status().is3xxRedirection())
@@ -192,6 +218,61 @@ class HomeControllerTest {
         mockMvc.perform(get("/cotisations"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("cotisations"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @Transactional
+    void contributionListHasTenRowsPerPage() throws Exception {
+        for (int index = 0; index < 11; index++) {
+            Membre membre = saveMember(
+                    "Cotisant", String.format("%02d", index), "cotisant" + index + "@example.com");
+            cotisationRepository.saveAndFlush(new Cotisation(
+                    LocalDate.now().minusDays(index), membre, new BigDecimal("1000")));
+        }
+
+        String firstPage = mockMvc.perform(get("/cotisations").param("q", "Cotisant"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(LocalDate.now().format(
+                        java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")))))
+                .andExpect(content().string(containsString("Page 1 sur 2")))
+                .andExpect(content().string(containsString("q=Cotisant")))
+                .andExpect(content().string(containsString("page=1")))
+                .andReturn().getResponse().getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(
+                firstPage.split("title=\"Supprimer la cotisation\"", -1).length - 1).isEqualTo(10);
+
+        String secondPage = mockMvc.perform(get("/cotisations").param("q", "Cotisant").param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(LocalDate.now().minusDays(10).format(
+                        java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")))))
+                .andExpect(content().string(containsString("Page 2 sur 2")))
+                .andReturn().getResponse().getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(
+                secondPage.split("title=\"Supprimer la cotisation\"", -1).length - 1).isEqualTo(1);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @Transactional
+    void contributionListCanBeFilteredByPaymentDateAndName() throws Exception {
+        LocalDate paymentDate = LocalDate.of(2026, 12, 24);
+        Membre target = saveMember("DateFiltre", "Cible", "date-target@example.com");
+        Membre otherDate = saveMember("DateFiltre", "Autre", "date-other@example.com");
+        Membre otherName = saveMember("SansFiltre", "Date", "date-name@example.com");
+        cotisationRepository.saveAndFlush(new Cotisation(paymentDate, target, new BigDecimal("1000")));
+        cotisationRepository.saveAndFlush(new Cotisation(paymentDate.minusDays(1), otherDate, new BigDecimal("2000")));
+        cotisationRepository.saveAndFlush(new Cotisation(paymentDate, otherName, new BigDecimal("3000")));
+
+        String html = mockMvc.perform(get("/cotisations")
+                        .param("q", "DateFiltre")
+                        .param("date", paymentDate.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("DateFiltre Cible")))
+                .andExpect(content().string(containsString("value=\"2026-12-24\"")))
+                .andReturn().getResponse().getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(
+                html.split("title=\"Supprimer la cotisation\"", -1).length - 1).isEqualTo(1);
     }
 
     @Test

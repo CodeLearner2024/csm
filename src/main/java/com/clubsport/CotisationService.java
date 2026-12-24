@@ -3,9 +3,12 @@ package com.clubsport;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -46,6 +49,18 @@ public class CotisationService {
         return cotisationRepository
                 .findByMembre_NomContainingIgnoreCaseOrMembre_PrenomContainingIgnoreCaseOrderByDatePaiementDescIdDesc(
                         normalizedQuery, normalizedQuery);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Cotisation> searchByMemberName(String query, Pageable pageable) {
+        String normalizedQuery = query == null ? "" : query.trim();
+        return cotisationRepository.rechercher(normalizedQuery, null, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Cotisation> search(String query, LocalDate date, Pageable pageable) {
+        String normalizedQuery = query == null ? "" : query.trim();
+        return cotisationRepository.rechercher(normalizedQuery, date, pageable);
     }
 
     @Transactional(readOnly = true)

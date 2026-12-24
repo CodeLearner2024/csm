@@ -91,6 +91,33 @@ class RapportControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
+    void monthlyReportPagesMemberRowsWithoutChangingFullPeriodTotals() throws Exception {
+        for (int index = 0; index < 11; index++) {
+            Membre membre = membreRepository.saveAndFlush(new Membre(
+                    "Rapport", String.format("%02d", index),
+                    "1234567" + index, "report" + index + "@example.com"));
+            cotisationRepository.saveAndFlush(new Cotisation(
+                    LocalDate.of(2026, 12, 22), membre, new BigDecimal("1000")));
+        }
+
+        mockMvc.perform(get("/rapports/mensuel").param("mois", "12").param("annee", "2026"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("09</td>")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("10</td>"))))
+                .andExpect(content().string(containsString("Page 1 sur 2")))
+                .andExpect(content().string(containsString("11.000")))
+                .andExpect(content().string(containsString("/rapports/mensuel?mois=12&amp;annee=2026&amp;page=1")));
+
+        mockMvc.perform(get("/rapports/mensuel")
+                        .param("mois", "12").param("annee", "2026").param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("10</td>")))
+                .andExpect(content().string(containsString("Page 2 sur 2")))
+                .andExpect(content().string(containsString("11.000")));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
     void monthlyReportGroupsByMemberAndIncludesBothMonthBoundaries() throws Exception {
         Membre memberOne = membreRepository.saveAndFlush(
                 new Membre("Dupont", "Aline", "11111111", "aline@example.com"));

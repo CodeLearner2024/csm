@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.clubsport.AssistanceControllerTest
 -------------------------------------------------------------------------------
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.172 s -- in com.clubsport.AssistanceControllerTest
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.949 s -- in com.clubsport.AssistanceControllerTest
